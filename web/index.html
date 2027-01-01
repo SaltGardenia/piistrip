@@ -38,8 +38,9 @@
 	<main>
 		<section class="hero">
 			<div class="container">
-				<h1 class="hero-title">Strip personal data before you send it</h1>
-				<p class="hero-description">Paste your text. The names, addresses, ID numbers and other personal details each become a label like [Name 1], so the text still makes sense to an AI chat, a colleague or a supplier. Paste the answer back and the details return. Free, no sign-up, open source.</p>
+				<p class="hero-badge">No AI inside</p>
+				<h1 class="hero-title">Strip personal data before you send it to an AI</h1>
+				<p class="hero-description">Paste your text. The names, addresses, ID numbers and other personal details each become a label like [Name 1], so the text still makes sense to an AI chat, a colleague or a supplier. Paste the answer back and the details return. It uses no AI to do this, only fixed rules, so nothing reads your text before you decide to send it. Free, no sign-up, open source.</p>
 			</div>
 		</section>
 
@@ -49,6 +50,7 @@
 				<h2 class="ps-notice-title">Before you start</h2>
 				<ul class="mb-0 small">
 					<li><strong>It never sends your text anywhere.</strong> Everything happens in this browser, and the browser itself blocks this page from sending anything to anyone.</li>
+					<li><strong>It uses no AI.</strong> The details are found by fixed rules, check digits and lists of names. It is made to run before your text goes to an AI, so it does not hand your text to one first.</li>
 					<li><strong>It is not 100% accurate.</strong> It finds most personal details, not all of them, and sometimes marks words that are not personal.</li>
 					<li><strong>You must check the result.</strong> Read the list of finds, add what was missed, and read the stripped text before you send it. You are responsible for what you send.</li>
 				</ul>
@@ -66,6 +68,11 @@
 				<div data-ps-strip>
 					<h2 class="ps-step"><label for="ps-text">1. Paste your text</label></h2>
 					<textarea class="form-control ps-input" id="ps-text" rows="9" data-ps-text placeholder="Paste or type the text that has personal details in it"></textarea>
+					<div class="ps-samples" data-ps-samples>
+						<span class="ps-samples-label" id="ps-samples-label">Or try a made-up example:</span>
+						<div class="ps-samples-buttons" role="group" aria-labelledby="ps-samples-label"></div>
+						<p class="ps-samples-note">Every click makes up new names and numbers. None of them belongs to a real person.</p>
+					</div>
 					<details class="mt-3 small">
 						<summary>Stripped text before? Carry on from that key</summary>
 						<p class="text-muted mt-2 mb-2">Load the key from last time and the same person keeps the same label: [Name 1] this month is [Name 1] last month.</p>

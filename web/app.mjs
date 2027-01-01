@@ -27,6 +27,7 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import '@fontsource/lato/latin-400.css';
 import '@fontsource/lato/latin-700.css';
 import './style.css';
+import { sample, SAMPLES } from './samples.mjs';
 import { find, LABELS, loadNames, manualEntity, matchesIn, parseKey, restoreText, strip } from './engine/index.mjs';
 
 /** @typedef {import('./engine/pseudonymise.mjs').Entity} Entity */
@@ -229,6 +230,17 @@ function initStrip(pane, state) {
 		}
 		if (state.text) state.render();
 	});
+
+	// A button per made-up example: it fills the box and finds the details, so a visitor sees the whole thing in one click.
+	const buttons = q('[data-ps-samples] .ps-samples-buttons');
+	for (const [region, {label}] of Object.entries(SAMPLES)) {
+		const button = el(pane.ownerDocument, 'button', {type: 'button', class: 'btn btn-sm btn-outline-secondary', 'data-ps-sample': region}, [label]);
+		button.addEventListener('click', () => {
+			input.value = sample(/** @type {keyof typeof SAMPLES} */ (region));
+			q('[data-ps-find]').click();
+		});
+		buttons.append(button);
+	}
 
 	q('[data-ps-find]').addEventListener('click', async () => {
 		review.classList.add('d-none');

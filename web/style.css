@@ -586,3 +586,12 @@ html {
 .info-card .stat-number { font-size: 2.75rem; font-weight: 700; line-height: 1.1; color: var(--brand-secondary-text); margin-bottom: .5rem; }
 .info-card .stat-number-weak { color: #64748b; }
 .stat-note { max-width: 46rem; margin: 1.5rem auto 0; text-align: center; color: #475569; }
+
+/* "No AI inside", above the page title. */
+.hero-badge { display: inline-block; margin-bottom: 1rem; padding: .3rem .9rem; border: 1px solid var(--brand-secondary-text); border-radius: 999px; color: var(--brand-secondary-text); background: #fff; font-size: .85rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+
+/* The made-up example buttons under the text box. */
+.ps-samples { margin-top: .75rem; }
+.ps-samples-label { display: block; margin-bottom: .4rem; font-size: .9rem; font-weight: 700; }
+.ps-samples-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ps-samples-note { margin: .4rem 0 0; font-size: .8rem; color: #64748b; }
