@@ -99,7 +99,7 @@ def gretel(folder: Path) -> TestSet:
             "name": "Names", "first_name": "First names", "last_name": "Surnames", "street_address": "Street addresses",
             "email": "Email addresses", "phone_number": "Phone numbers", "date_of_birth": "Dates of birth", "iban": "IBANs",
             "credit_card_number": "Card numbers", "ssn": "US Social Security numbers", "bank_routing_number": "Routing numbers",
-            "passport_number": "Passport numbers", "driver_license_number": "Driving licences", "ipv4": "IP addresses (v4)",
+            "passport_number": "Passport numbers", "driver_license_number": "Driver's licenses", "ipv4": "IP addresses (v4)",
             "ipv6": "IP addresses (v6)", "local_latlng": "GPS coordinates", "password": "Passwords", "api_key": "API keys",
         },
         not_looked_for={

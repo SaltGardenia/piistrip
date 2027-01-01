@@ -2,6 +2,11 @@
 
 The newest release is first. Dates are year-month-day.
 
+## 0.3.1 (2027-01-01)
+
+- The label for a driver's license is now `[Driver's license 1]`; it was `[Driving licence 1]`. A key made before still puts its old labels back.
+- A label is put back whether the answer kept its apostrophe straight or made it curly.
+
 ## 0.3.0 (2027-01-01)
 
 - More is found in US text:

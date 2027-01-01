@@ -59,3 +59,14 @@ def test_each_new_check_takes_a_good_number_and_refuses_the_one_next_to_it():
         assert CHECKS[name](good), name
         assert not CHECKS[name](bad), name
     assert not CHECKS["ca_sin"]("046 454 286")  # Luhn holds, but no number starts with 0
+
+
+def test_a_label_with_an_apostrophe_is_put_back_straight_or_curly():
+    stripped = strip_text("Driver's license: D1234567 for Jennifer Martinez.")
+    assert stripped.text == "Driver's license: [Driver's license 1] for [Name 1]."
+    assert restore_text("Checked [Driver's license 1].", stripped.key).text == "Checked D1234567."
+    assert restore_text("Checked [Driver’s license 1].", stripped.key).text == "Checked D1234567."
+    # A label the key does not have is left alone and reported as it was written.
+    other = restore_text("See [Driver’s license 2].", stripped.key)
+    assert other.text == "See [Driver’s license 2]."
+    assert other.unknown == ["[Driver’s license 2]"]

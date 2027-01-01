@@ -51,3 +51,19 @@ describe('options', () => {
 		expect(CHECKS.ca_sin('046 454 286')).toBe(false);
 	});
 });
+
+describe('a label with an apostrophe', () => {
+	it('is put back whether the answer kept it straight or made it curly', async () => {
+		const stripped = await stripText("Driver's license: D1234567 for Jennifer Martinez.");
+		expect(stripped.text).toBe("Driver's license: [Driver's license 1] for [Name 1].");
+		expect(restoreText("Checked [Driver's license 1].", stripped.key).text).toBe('Checked D1234567.');
+		expect(restoreText('Checked [Driver’s license 1].', stripped.key).text).toBe('Checked D1234567.');
+	});
+
+	it('leaves a label the key does not have, and reports it as written', async () => {
+		const stripped = await stripText("Driver's license: D1234567");
+		const other = restoreText('See [Driver’s license 2].', stripped.key);
+		expect(other.text).toBe('See [Driver’s license 2].');
+		expect(other.unknown).toEqual(['[Driver’s license 2]']);
+	});
+});

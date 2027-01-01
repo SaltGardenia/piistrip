@@ -1,6 +1,6 @@
 # Accuracy on public test sets
 
-piistrip 0.3.0. Run it yourself: the top of `bench/accuracy.py` says how to fetch the two test sets.
+piistrip 0.3.1. Run it yourself: the top of `bench/accuracy.py` says how to fetch the two test sets.
 
 A marked detail counts as found when piistrip's finds cover at least half of it, whatever label it got.
 piistrip runs as it comes: the switches for every date and every web address are off.
@@ -70,7 +70,7 @@ The first 1,500 documents of the test split of `gretelai/synthetic_pii_finance_m
 | US Social Security numbers | 41 | 34 | 83% |
 | Routing numbers | 39 | 25 | 64% |
 | Passport numbers | 33 | 23 | 70% |
-| Driving licences | 25 | 13 | 52% |
+| Driver's licenses | 25 | 13 | 52% |
 | IP addresses (v4) | 32 | 31 | 97% |
 | IP addresses (v6) | 53 | 31 | 58% |
 | GPS coordinates | 24 | 22 | 92% |

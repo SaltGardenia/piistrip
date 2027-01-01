@@ -1474,7 +1474,7 @@
     "Michael O'Brien"
    ]
   ],
-  "stripped": "Dear [Name 1],\nYour Social Security number [US SSN 1] and EIN [Tax number 1] are on file. Call [Phone 1] or [Phone 2].\nAddress: [Address 1]. Driver's license [Driving licence 1] (CA). DOB [Date of birth 1].\nSincerely,\n[Name 2]"
+  "stripped": "Dear [Name 1],\nYour Social Security number [US SSN 1] and EIN [Tax number 1] are on file. Call [Phone 1] or [Phone 2].\nAddress: [Address 1]. Driver's license [Driver's license 1] (CA). DOB [Date of birth 1].\nSincerely,\n[Name 2]"
  },
  {
   "text": "Patient MRN 00482913, Medicare ID 1EG4-TE5-MK73, routing number 021000021, account 000123456789. Passport 548123456. ZIP 94107-1234. She lives at 742 Evergreen Terrace, Springfield, IL 62704 and works at 350 Fifth Ave, Suite 3300, New York, NY 10118.",
@@ -1568,7 +1568,7 @@
     "B072RRE2I55"
    ]
   ],
-  "stripped": "Frau [Name 1] wohnt in der [Address 1]. Ihr Führerschein [Driving licence 1] wurde geprüft."
+  "stripped": "Frau [Name 1] wohnt in der [Address 1]. Ihr Führerschein [Driver's license 1] wurde geprüft."
  },
  {
   "text": "Bonjour Madame Dupont,\nVotre numéro de sécurité sociale 2 85 04 75 116 005 86 est enregistré. Téléphone 06 12 34 56 78 ou +33 1 42 68 53 00.\nAdresse : 12 rue de la Paix, 75002 Paris.\nCordialement,\nJean-Luc Moreau",
@@ -1754,7 +1754,7 @@
     "Oliver Bennett"
    ]
   ],
-  "stripped": "Dear Mrs [Name 1],\nNI number [UK NI number 1], NHS number [NHS number 1], UTR [Tax number 1], driving licence [Driving licence 1], passport [Passport 1].\n[Address 1]. Tel [Phone 1] or [Phone 2]. Sort code [Sort code 1], account [Bank account 1].\nYours sincerely,\n[Name 2]"
+  "stripped": "Dear Mrs [Name 1],\nNI number [UK NI number 1], NHS number [NHS number 1], UTR [Tax number 1], driving licence [Driver's license 1], passport [Passport 1].\n[Address 1]. Tel [Phone 1] or [Phone 2]. Sort code [Sort code 1], account [Bank account 1].\nYours sincerely,\n[Name 2]"
  },
  {
   "text": "User jdoe logged in from 2001:0db8:85a3::8a2e:0370:7334 and 10.0.0.12, MAC 00:1B:44:11:3A:B7 at 12:30:45. API key sk-live-4f9a8b7c6d5e4f3a2b1c. password: hunter2! token=abcdefgh12345678 AWS AKIAIOSFODNN7EXAMPLE. postgres://admin:s3cretPw@db.example.com/app. Authorization: Bearer abcdef0123456789abcdef. std::string a::b; password: required",
@@ -1974,7 +1974,7 @@
     "D1234567"
    ]
   ],
-  "stripped": "Driver's license: [Driving licence 1]"
+  "stripped": "Driver's license: [Driver's license 1]"
  },
  {
   "text": "Driving licence MORGA657054SM9IJ.",
@@ -1984,7 +1984,7 @@
     "MORGA657054SM9IJ"
    ]
   ],
-  "stripped": "Driving licence [Driving licence 1]."
+  "stripped": "Driving licence [Driver's license 1]."
  },
  {
   "text": "Please renew your driving licence today.",
@@ -3445,7 +3445,7 @@
     "D1234567"
    ]
   ],
-  "stripped": "DL# [Driving licence 1]"
+  "stripped": "DL# [Driver's license 1]"
  },
  {
   "text": "DOB: March 15, 1980",
@@ -3678,7 +3678,7 @@
     "B32-6977-313-25"
    ]
   ],
-  "stripped": "Driver''s License: [Driving licence 1]"
+  "stripped": "Driver''s License: [Driver's license 1]"
  },
  {
   "text": "One Direction Road is a song title.",
@@ -3997,7 +3997,7 @@
     "123456789"
    ]
   ],
-  "stripped": "Driver number [Driving licence 1]"
+  "stripped": "Driver number [Driver's license 1]"
  },
  {
   "text": "Reg: 231-D-12345",

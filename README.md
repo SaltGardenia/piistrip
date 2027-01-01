@@ -13,9 +13,11 @@ No AI inside. Nothing is sent anywhere. No dependencies.</p>
 <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
 </p>
 
-<p align="center"><a href="https://piistrip.com"><strong>Try it at piistrip.com</strong></a> · <a href="#quick-start">Quick start</a> · <a href="#what-it-finds">What it finds</a> · <a href="#how-accurate-it-is">Accuracy</a> · <a href="#limits">Limits</a></p>
+<p align="center"><a href="https://piistrip.com"><strong>Try it at piistrip.com</strong></a> · <a href="#quick-start">Quick start</a> · <a href="#what-it-finds">What it finds</a> · <a href="#piistrip-presidio-or-privacy-filter">Compare</a> · <a href="#how-accurate-it-is">Accuracy</a> · <a href="#limits">Limits</a></p>
 
 <p align="center">Sponsored by <a href="https://automize.co.za">automize.co.za</a></p>
+
+<p align="center">⭐ If piistrip is useful to you, a star helps other people find it.</p>
 
 ![A made-up example is clicked, the personal details are found and replaced by labels, an answer with labels gets the details back, and the page shows its accuracy and the laws it is built for](https://raw.githubusercontent.com/automize-co-za/piistrip/main/docs/demo.gif)
 
@@ -149,6 +151,35 @@ Names are found from words such as "Dear", "Mr", "Herr", "Madame", "Señor", "My
 
 Every rule lives in one file, `src/piistrip/rules.json`, which both versions read.
 
+## piistrip, Presidio or Privacy Filter?
+
+Three open-source tools take personal details out of text, and they work in different ways. Pick by what you need.
+
+| | piistrip | [Presidio](https://github.com/microsoft/presidio) (Microsoft) | [Privacy Filter](https://openai.com/index/introducing-openai-privacy-filter/) (OpenAI) |
+|---|---|---|---|
+| **How it finds details** | Fixed rules: patterns, check digits, word lists | Rules and check digits, plus a language model for names and places | A neural model that reads the whole text |
+| **AI model inside** | No | Yes, for names and places | Yes: it is the model |
+| **What you install** | One small package, nothing else | Python packages and a language model | The model's weights and something to run them |
+| **Runs in a web page** | Yes: the npm package and the sealed website | No: it is a Python library and service | Not by itself: it needs a model runtime |
+| **Puts the details back** | Built in, from a key you keep | With its encrypt and decrypt steps, or code you write | Not its job: it finds and masks |
+| **A name with no clue around it** | Often missed | Better: the model reads the sentence | Best of the three: it reads context |
+| **Numbers with check digits** (Social Security, IBAN, national IDs) | Strong, for about 20 countries | Strong, for many countries | Eight broad kinds, no country IDs by name |
+| **Languages** | English first; German, French, Spanish, Italian, Dutch in part | Many, with a language model for each | Uneven across languages, by its own account |
+| **Beyond plain text** | No | Images and tables too | No |
+| **You can see why something was taken** | Yes: one rule in one file | Yes: each recognizer reports itself | No: a model's judgment |
+| **License** | MIT | MIT | Apache 2.0 |
+
+**Do not use piistrip when:**
+
+- **You must catch every name in free-flowing text.** piistrip finds about 60% of names on the public test set. A tool with a language model reads context and will find more. OpenAI reports 96% for Privacy Filter on its own benchmark, which is a different test set, so the two numbers are not a like-for-like comparison.
+- **Your text is mostly in a language other than English.** Use Presidio with a model for that language.
+- **You work with scans, photos or spreadsheets.** Use Presidio.
+- **You need the text to be anonymous for good**, with no way back. piistrip is built to put the details back.
+
+**Use piistrip when** the step must run before any AI sees the text, in a browser or with nothing to download, give the same answer every time, and hand the details back afterwards. The tools also combine well: piistrip first for the numbers, a model after it for the names.
+
+What is said here about the other two comes from their own pages as of January 2027. If something is out of date, [open an issue](https://github.com/automize-co-za/piistrip/issues).
+
 ## The laws it is built for
 
 piistrip is built to help with, in the United States, California's CCPA and CPRA and the health law HIPAA; and elsewhere Switzerland's FADP, the GDPR and UK GDPR (Ireland included), and South Africa's POPIA. It does so by taking the details those laws name out of text before it leaves your hands. It also covers part of what Australia, Canada, India and the UAE use. The website lists, law by law, what is taken out and what is not yet.
@@ -224,9 +255,14 @@ Two things are written in both languages, and a shared file holds each pair to t
 
 A new check goes into both check files, with a case that uses it; then run `node scripts/update-checks.mjs` in `web/`. [CONTRIBUTING.md](CONTRIBUTING.md) has the rest.
 
-## Report a problem
+## Questions, ideas and problems
 
-Open an issue. Describe what was missed or wrongly marked; please do not paste real personal details.
+- **A question or an idea:** start a [discussion](https://github.com/automize-co-za/piistrip/discussions).
+- **Something missed or wrongly taken:** [open an issue](https://github.com/automize-co-za/piistrip/issues/new/choose). Please do not paste real personal details; a made-up line with the same shape is enough.
+- **Want to help:** the issues marked [good first issue](https://github.com/automize-co-za/piistrip/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) are small and well described.
+- **A security problem:** see [SECURITY.md](SECURITY.md).
+
+If piistrip saved you time, a ⭐ is the easiest way to say so.
 
 ## License
 

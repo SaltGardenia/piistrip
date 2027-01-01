@@ -67,7 +67,8 @@ CASELESS = frozenset(["name", "address", "email", "postcode", "uk_ni", "iban", "
 _DOTS_COMMAS = re.compile(r"[.,]")
 _SPACE_DASH = compile_js(r"[\s-]")
 _STARTS_UPPER = compile_js(r"^\p{Lu}")
-_LABEL = compile_js(r"\[[\p{L} ]+ \d+\]")
+# A label as written in text. A model often turns the straight apostrophe of "[Driver's license 1]" into a curly one.
+_LABEL = compile_js(r"\[[\p{L}'’ ]+ \d+\]")
 _LABEL_NUMBER = compile_js(r" (\d+)\]$")
 _HAS_SPACE = compile_js(r"\s")
 
@@ -337,7 +338,7 @@ def restore_matches(text: str, key: Key) -> tuple[list[Match], list[str]]:
     matches: list[Match] = []
     unknown: list[str] = []
     for m in _LABEL.finditer(text):
-        value = by_label.get(m.group())
+        value = by_label.get(m.group(), by_label.get(m.group().replace("’", "'")))
         if value is None:
             if m.group() not in unknown:
                 unknown.append(m.group())

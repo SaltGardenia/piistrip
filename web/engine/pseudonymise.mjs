@@ -404,8 +404,9 @@ export function restoreMatches(text, key) {
 	const matches = [];
 	/** @type {Set<string>} */
 	const unknown = new Set();
-	for (const m of text.matchAll(/\[[\p{L} ]+ \d+\]/gu)) {
-		const value = byLabel.get(m[0]);
+	// A model often turns the straight apostrophe of "[Driver's license 1]" into a curly one.
+	for (const m of text.matchAll(/\[[\p{L}'’ ]+ \d+\]/gu)) {
+		const value = byLabel.get(m[0]) ?? byLabel.get(m[0].replaceAll('’', "'"));
 		if (value === undefined) { unknown.add(m[0]); continue; }
 		const start = /** @type {number} */ (m.index);
 		matches.push({start, end: start + m[0].length, label: value});
