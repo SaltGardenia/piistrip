@@ -2221,6 +2221,10 @@
  "address_shapes": [
   {
    "type": "address",
+   "pattern": "(?:(?<=\\b[Ll]ives in )|(?<=\\b[Ll]ives at )|(?<=\\b[Ll]ived in )|(?<=\\b[Ll]iving in )|(?<=\\b[Rr]esides in )|(?<=\\b[Rr]esiding in )|(?<=\\b[Mm]oved to )|(?<=\\b[Aa]ddress is ))((?:{WORD}[ \\t]+){0,3}{WORD},[ \\t]*(?:Co\\.?|County)[ \\t]+{WORD})(?![\\w-])"
+  },
+  {
+   "type": "address",
    "pattern": "(?<![\\p{L}\\p{N}])(?:{WORD}[ \\t-]+){0,2}\\p{Lu}[\\p{L}-]*(?:straße|strasse|str\\.|weg|platz|allee|gasse|ring|damm|ufer|straat|laan|plein|gracht|kade|dijk|dreef)[ \\t]+\\d{1,4}[ \\t]?[a-zA-Z]?(?![\\p{L}\\p{N}]){TAIL}"
   },
   {
