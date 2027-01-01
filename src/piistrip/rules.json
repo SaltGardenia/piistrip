@@ -1271,8 +1271,8 @@
   "AFTER_STREET": "(?:[ \\t]+(?:NE|NW|SE|SW|N|S|E|W)\\b\\.?)?(?:,?[ \\t]+(?:Apt|Apartment|Suite|Ste|Unit|Floor|Fl|#)\\.?[ \\t]*[A-Za-z0-9-]+)?",
   "TAIL_FIRST": "{WORD}(?:[ \\t]+{WORD}){0,2}[ \\t]+{UKPC}|\\d{4}[ \\t]?[A-Z]{2}[ \\t]+{WORD}(?:[ \\t]+{WORD}){0,2}|\\d{4,5}[ \\t]+{WORD}(?:[ \\t-]+{WORD}){0,2}(?:[ \\t]+\\d{1,2}(?!\\d))?",
   "TAIL_CODES": "(?:{WORD}(?:[ \\t]+{WORD}){0,2},?[ \\t]+)?(?:{STATES})[ \\t]+\\d{5}(?:-\\d{4})?|\\d{4}[ \\t]?[A-Z]{2}|\\d{5}",
-  "NOT_AFTER_A_VERSION": "(?<!\\b[Vv][Ee][Rr][Ss][Ii][Oo][Nn]\\s)(?<!\\b[Vv][Ee][Rr]\\s)(?<!\\b[Vv]\\s)(?<!\\b[Bb][Uu][Ii][Ll][Dd]\\s)(?<!\\b[Rr][Ee][Ll][Ee][Aa][Ss][Ee]\\s)",
- "TAIL": "(?:(?:,[ \\t]*|[ \\t]*\\n[ \\t]*)(?:(?:{UKPC}|{TAIL_IE}|{TAIL_FIRST}|\\d{4}|{WORD}(?:[ \\t]+{WORD}){0,3})(?=[ \\t]*(?:,|\\n|$|\\.))|(?:{TAIL_CODES})(?![\\p{L}\\p{N}-])))*",
+  "NOT_AFTER_A_VERSION": "(?<!\\b[Vv][Ee][Rr][Ss][Ii][Oo][Nn]\\s)(?<!\\b[Bb][Uu][Ii][Ll][Dd]\\s)(?<!\\b[Rr][Ee][Ll][Ee][Aa][Ss][Ee]\\s)",
+  "TAIL": "(?:(?:,[ \\t]*|[ \\t]*\\n[ \\t]*)(?:(?:{UKPC}|{TAIL_IE}|{TAIL_FIRST}|\\d{4}|{WORD}(?:[ \\t]+{WORD}){0,3})(?=[ \\t]*(?:,|\\n|$|\\.))|(?:{TAIL_CODES})(?![\\p{L}\\p{N}-])))*",
   "US_DIRECTION": "(?:(?:N|S|E|W|NE|NW|SE|SW)\\.?[ \\t]+)?",
   "EIRCODE": "(?:[AC-FHKNPRTV-Y]\\d{2}|D6W)[ ]?[0-9AC-FHKNPRTV-Y]{4}",
   "TAIL_IE": "(?:Co\\.?|County)[ \\t]+{WORD}(?:[ \\t]+{EIRCODE})?|(?:Dublin|Cork|Baile[ \\t]+Átha[ \\t]+Cliath)[ \\t]+\\d{1,2}W?(?:[ \\t]+{EIRCODE})?|{WORD}(?:[ \\t]+{WORD}){0,2}[ \\t]+{EIRCODE}|{EIRCODE}"
@@ -1462,8 +1462,17 @@
   },
   {
    "type": "tax_ref",
-   "labels": ["nif", "nipc", "numero de contribuinte", "número de contribuinte", "contribuinte", "numero fiscal", "número fiscal", "nif number"],
-   "pattern": "(?<![\\p{L}]){labels}[^\\n\\d]{0,20}?(\\d{3}[. ]?\\d{3}[. ]?\\d{3})(?![\\d.])",
+   "labels": [
+    "nif",
+    "nipc",
+    "numero de contribuinte",
+    "número de contribuinte",
+    "contribuinte",
+    "numero fiscal",
+    "número fiscal",
+    "nif number"
+   ],
+   "pattern": "(?<![\\p{L}]){labels}[^\\n\\d]{0,30}?(\\d{3}[. ]?\\d{3}[. ]?\\d{3})(?!\\d|\\.\\d)",
    "group": true,
    "check": "pt_nif"
   },

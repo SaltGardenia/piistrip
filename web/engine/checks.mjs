@@ -270,11 +270,11 @@ export const CHECKS = {
 		return check !== 10 && check === Number(d[8]);
 	},
 
-	// Portugal: nine digits whose first says who it is for, and a last digit of 11 minus the
+	// Portugal: nine digits, never starting with 0 (4 is in use: 45 is a person who lives abroad), and a last digit of 11 minus the
 	// weighted sum of the other eight modulo 11, taken as zero below a remainder of two.
 	pt_nif: (v) => {
 		const d = digits(v);
-		if (d.length !== 9 || d[0] === '0' || d[0] === '4') return false;
+		if (d.length !== 9 || d[0] === '0') return false;
 		const remainder = weighted(d, [9, 8, 7, 6, 5, 4, 3, 2]) % 11;
 		return (remainder < 2 ? 0 : 11 - remainder) === Number(d[8]);
 	},
