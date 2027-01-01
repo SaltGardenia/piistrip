@@ -4186,5 +4186,60 @@
   "text": "Charity Registration Number: 111111",
   "findings": [],
   "stripped": "Charity Registration Number: 111111"
+ },
+ {
+  "text": "My license is D1234567.",
+  "findings": [
+   [
+    "licence",
+    "D1234567"
+   ]
+  ],
+  "stripped": "My license is [Driver's license 1]."
+ },
+ {
+  "text": "License #: D1234567",
+  "findings": [
+   [
+    "licence",
+    "D1234567"
+   ]
+  ],
+  "stripped": "License #: [Driver's license 1]"
+ },
+ {
+  "text": "DL D1234567",
+  "findings": [
+   [
+    "licence",
+    "D1234567"
+   ]
+  ],
+  "stripped": "DL [Driver's license 1]"
+ },
+ {
+  "text": "License is D1234567",
+  "findings": [
+   [
+    "licence",
+    "D1234567"
+   ]
+  ],
+  "stripped": "License is [Driver's license 1]"
+ },
+ {
+  "text": "The dl folder holds notes.",
+  "findings": [],
+  "stripped": "The dl folder holds notes."
+ },
+ {
+  "text": "My licence is AB1234567.",
+  "findings": [
+   [
+    "licence",
+    "AB1234567"
+   ]
+  ],
+  "stripped": "My licence is [Driver's license 1]."
  }
 ]
