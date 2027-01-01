@@ -40,7 +40,7 @@ packages = ["src/piistrip"]
 
 [tool.hatch.build.targets.sdist]
 include = ["src", "tests", "cases", "bench", "README.md", "CHANGELOG.md", "LICENSE", "NOTICE.md"]
-exclude = [".github", ".claude-plugin", "web", "skills"]
+exclude = [".github", ".claude-plugin", "web", "plugin"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

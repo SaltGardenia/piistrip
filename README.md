@@ -131,7 +131,7 @@ The repo is also a Claude Code plugin. In Claude Code, one line installs the ski
 /plugin install piistrip --marketplace automize-co-za/piistrip
 ```
 
-Then install the package (`pip install piistrip`), which the skill runs. In the Claude desktop or web app, zip the `skills/piistrip/` folder and upload it under Customize, Skills.
+Then install the package (`pip install piistrip`), which the skill runs. In the Claude desktop or web app, zip the `plugin/skills/piistrip/` folder and upload it under Customize, Skills.
 
 The skill tells Claude to strip a file before reading it, work on the stripped copy, and put the details back at the end without looking.
 
@@ -232,8 +232,8 @@ Names and addresses are the weak spot, and languages other than English are weak
 | `src/piistrip/rules.json` | Every rule, written once: both versions read it |
 | `cases/` | Shared test cases and check values: both versions must give these answers, so they cannot drift apart |
 | `bench/` | The accuracy measure and its results |
-| `skills/piistrip/` | The Claude skill |
-| `.claude-plugin/` | What makes the repo installable as a Claude Code plugin |
+| `plugin/` | The Claude Code plugin: the skill (`plugin/skills/piistrip/`) and nothing else |
+| `.claude-plugin/` | Lists that plugin, so Claude Code can install it from this repo |
 
 The website cannot run Python, and a server would mean your text is sent somewhere, so the code that runs the rules exists in both languages. The rules themselves are one file, and `cases/` is what keeps the two versions the same.
 

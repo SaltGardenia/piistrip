@@ -17,7 +17,7 @@ Check that the tool is installed:
 piistrip --version
 ```
 
-If it is not, ask the user before installing it: `pip install piistrip`.
+If it is not, stop and tell the user. piistrip is a Python package they install themselves; the steps are at https://github.com/automize-co-za/piistrip#quick-start. Do not install it for them.
 
 ## Steps
 

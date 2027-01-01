@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "piistrip",
-      "source": "./",
+      "source": "./plugin",
       "description": "Strip personal details out of a text file before Claude reads it, and put them back in the result."
     }
   ]

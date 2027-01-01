@@ -8,7 +8,7 @@ The newest release is first. Dates are year-month-day.
 - A number such as `123.456.7890` is no longer taken as a phone number right after "version", "build" or "release". Thanks to @SaltGardenia (#8).
 - New: the Portuguese tax number (NIF), taken after a label such as "NIF" or "contribuinte" when its check digit is right. Thanks to @SaltGardenia (#10).
 - On Windows, `piistrip strip` now says that the key file is only as private as its folder, and the test that failed there passes. Found by @SaltGardenia (#13).
-- The repo is a Claude Code plugin: `/plugin install piistrip --marketplace automize-co-za/piistrip`. The skill moved from `skill/` to `skills/`.
+- The repo is a Claude Code plugin: `/plugin install piistrip --marketplace automize-co-za/piistrip`. The skill moved from `skill/` to `plugin/skills/`, and it now points you to the install steps and leaves installing the package to you.
 
 ## 0.3.1 (2027-01-01)
 
