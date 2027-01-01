@@ -20,5 +20,6 @@ def test_there_are_cases():
 
 @pytest.mark.parametrize("case", CASES, ids=[c["text"][:40] for c in CASES])
 def test_same_answer_as_the_browser_version(case):
-    assert [[f.type, f.value] for f in detect(case["text"])] == case["findings"]
-    assert strip_text(case["text"]).text == case["stripped"]
+    options = case.get("options", {})
+    assert [[f.type, f.value] for f in detect(case["text"], **options)] == case["findings"]
+    assert strip_text(case["text"], **options).text == case["stripped"]

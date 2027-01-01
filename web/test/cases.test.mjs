@@ -18,7 +18,7 @@ describe('shared cases', () => {
 	});
 
 	it.each(CASES.map((c) => [c.text.slice(0, 40), c]))('%s', async (_name, c) => {
-		expect(detect(c.text).map((f) => [f.type, f.value])).toEqual(c.findings);
-		expect((await stripText(c.text)).text).toBe(c.stripped);
+		expect(detect(c.text, null, c.options ?? {}).map((f) => [f.type, f.value])).toEqual(c.findings);
+		expect((await stripText(c.text, null, c.options ?? {})).text).toBe(c.stripped);
 	});
 });

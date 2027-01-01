@@ -29,6 +29,7 @@
 			<nav class="site-nav-links" aria-label="Main">
 				<a href="#how">How it works</a>
 				<a href="#results">Accuracy</a>
+				<a href="#laws">Laws</a>
 				<a href="#faqs">Questions</a>
 				<a class="btn btn-outline-secondary btn-nav" href="https://github.com/automize-co-za/piistrip" rel="noopener"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5"/></svg><span>GitHub</span></a>
 			</nav>
@@ -144,7 +145,7 @@
 				<div class="section-header">
 					<p class="section-eyebrow">Measured</p>
 					<h2 class="section-title">How much it finds</h2>
-					<p class="section-description">Measured on the public test set Microsoft's Presidio project publishes: 1,500 made-up English sentences with every personal detail marked. There is no AI model inside, only patterns, check digits and word lists, so it gives the same answer every time.</p>
+					<p class="section-description">Measured on the public test set Microsoft's Presidio project publishes: 1,500 made-up English sentences with every personal detail marked. The link below also has a second, harder set in seven languages. There is no AI model inside, only patterns, check digits and word lists, so it gives the same answer every time.</p>
 				</div>
 				<div class="row g-4">
 					<div class="col-6 col-lg-3">
@@ -167,8 +168,8 @@
 					</div>
 					<div class="col-6 col-lg-3">
 						<article class="card info-card stat-card"><div class="card-body">
-							<p class="stat-number stat-number-weak">39%</p>
-							<p>of names found, and 30% of street addresses. These are the weak spot, so read the stripped text before you send it.</p>
+							<p class="stat-number stat-number-weak">59%</p>
+							<p>of names found, and 34% of street addresses. These are the weak spot, so read the stripped text before you send it.</p>
 						</div></article>
 					</div>
 				</div>
@@ -177,7 +178,57 @@
 			</div>
 		</section>
 
-		<section id="faqs" class="section section-light">
+		<section id="laws" class="section section-light">
+			<div class="container">
+				<div class="section-header">
+					<p class="section-eyebrow">Privacy laws</p>
+					<h2 class="section-title">The laws it is built for, without AI</h2>
+					<p class="section-description">Privacy laws ask you to share as little personal data as the job needs. Sending a document to one AI so that it can find the personal data, before you send it to another, defeats that. piistrip does the finding with fixed rules on your own computer, so nothing is shared until you have seen what is left.</p>
+				</div>
+				<div class="row g-4">
+					<div class="col-md-6">
+						<article class="card info-card law-card"><div class="card-body">
+							<h3 class="info-card-title">GDPR and UK GDPR</h3>
+							<p class="law-where">European Union and United Kingdom</p>
+							<p>The law asks you to send no more personal data than the job needs, and names pseudonymisation, which is what piistrip does, as a safeguard (Articles 4(5), 5, 25 and 32).</p>
+							<p><strong>Takes out:</strong> names, addresses, emails, phone numbers, IBANs and card numbers, IP addresses and locations; UK National Insurance and NHS numbers; ID and tax numbers of Germany, France, Spain, Italy, the Netherlands, Poland, Sweden, Denmark, Ireland and Belgium; VAT numbers.</p>
+							<p class="law-gap"><strong>Not yet:</strong> ID numbers of the other EU countries, and languages beyond English, German, French, Spanish, Italian and Dutch.</p>
+						</div></article>
+					</div>
+					<div class="col-md-6">
+						<article class="card info-card law-card"><div class="card-body">
+							<h3 class="info-card-title">POPIA</h3>
+							<p class="law-where">South Africa</p>
+							<p>The Act asks for minimal processing and reasonable safeguards, and sets conditions for sending personal information out of the country (sections 10, 19 and 72).</p>
+							<p><strong>Takes out:</strong> South African ID numbers, names, addresses, phone numbers, emails, bank account and tax numbers.</p>
+							<p class="law-gap"><strong>Not yet:</strong> passport and company registration numbers without a label in front of them.</p>
+						</div></article>
+					</div>
+					<div class="col-md-6">
+						<article class="card info-card law-card"><div class="card-body">
+							<h3 class="info-card-title">CCPA and CPRA</h3>
+							<p class="law-where">California, and the US state laws modelled on it</p>
+							<p>These laws treat Social Security numbers, driving licence numbers, account numbers and precise location as sensitive personal information.</p>
+							<p><strong>Takes out:</strong> Social Security numbers, driving licence numbers after their label, bank routing and account numbers, card numbers, GPS coordinates, names, addresses with state and ZIP, phone numbers, emails.</p>
+							<p class="law-gap"><strong>Not yet:</strong> what a person looked at or bought, and other details that are not a name or a number.</p>
+						</div></article>
+					</div>
+					<div class="col-md-6">
+						<article class="card info-card law-card"><div class="card-body">
+							<h3 class="info-card-title">HIPAA</h3>
+							<p class="law-where">United States, health information</p>
+							<p>Its Safe Harbor method lists 18 kinds of identifier to remove. piistrip removes most of the ones that appear in text, but not all, so it is a first pass and not a full HIPAA de-identification.</p>
+							<p><strong>Takes out:</strong> names, street addresses, phone numbers, emails, Social Security numbers, medical record and member numbers after their label, account and licence numbers, vehicle numbers and number plates, IP and MAC addresses, dates of birth after their label.</p>
+							<p class="law-gap"><strong>With a switch in the code:</strong> every other date (admission, discharge) and website addresses. <strong>Not yet:</strong> anything in a scan or photo.</p>
+						</div></article>
+					</div>
+				</div>
+				<p class="stat-note"><strong>Also covered, in part:</strong> the United Arab Emirates (Emirates ID), Canada (social insurance numbers, postal codes), Australia (tax file and Medicare numbers) and India (Aadhaar, PAN). <strong>Working towards:</strong> the rest of the EU, and more of these four. <a href="https://github.com/automize-co-za/piistrip/issues" rel="noopener">Tell us what you need</a>.</p>
+				<p class="stat-note">Using piistrip does not by itself make you compliant with any of these laws, and this is not legal advice. Stripped text is pseudonymised, not anonymous: with the key the details come back, so it is still personal data in your hands.</p>
+			</div>
+		</section>
+
+		<section id="faqs" class="section section-white">
 			<div class="container">
 				<div class="section-header">
 					<p class="section-eyebrow">Questions</p>
@@ -191,7 +242,7 @@
 						</details>
 						<details class="accordion-item">
 							<summary class="accordion-button"><span>Does it find everything?</span><svg class="icon accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6"/></svg></summary>
-							<div class="accordion-body"><p>No tool does. Numbers with check digits and fixed shapes are found reliably. On the public test set Microsoft's Presidio project publishes, 99% of what piistrip took out was personal; it found every card number, Social Security number, email and IP address, 84% of phone numbers, but only 39% of names and 30% of street addresses (<a href="https://github.com/automize-co-za/piistrip/blob/main/bench/RESULTS.md" rel="noopener">the full results</a>). Names have no shape: they are found from the words around them (Mr, Dear, Name:, Kind regards), from lists of about 45,000 first names and surnames, and from the names in email addresses. Addresses are found from street words and labels. Both can be missed or over-caught. That is why you see every find, can add your own, and can read exactly what you will send. Always read the stripped text before you send it: you are responsible for what you send.</p></div>
+							<div class="accordion-body"><p>No tool does. Numbers with check digits and fixed shapes are found reliably. On the public test set Microsoft's Presidio project publishes, 99% of what piistrip took out was personal; it found every card number, Social Security number, email and IP address, 84% of phone numbers, but only 59% of names and 34% of street addresses; on a second, harder set of contracts and forms in seven languages it found 61% of what it looks for (<a href="https://github.com/automize-co-za/piistrip/blob/main/bench/RESULTS.md" rel="noopener">the full results</a>). Names have no shape: they are found from the words around them (Mr, Dear, Name:, My name is, Kind regards), from lists of about 47,000 first names and surnames, and from the names in email addresses. Addresses are found from street words and labels. Both can be missed or over-caught. That is why you see every find, can add your own, and can read exactly what you will send. Always read the stripped text before you send it: you are responsible for what you send.</p></div>
 						</details>
 						<details class="accordion-item">
 							<summary class="accordion-button"><span>How do I use it with an AI chat?</span><svg class="icon accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6"/></svg></summary>

@@ -194,6 +194,50 @@ def _be_nn(v: str) -> bool:
     return 97 - (base % 97) == check or 97 - ((2000000000 + base) % 97) == check
 
 
+def _ca_sin(v: str) -> bool:
+    # Canada's social insurance number: nine digits with a Luhn check; none starts with 0 or 8.
+    d = _digits(v)
+    return len(d) == 9 and d[0] not in "08" and _luhn(d)
+
+
+def _au_tfn(v: str) -> bool:
+    # Australia's tax file number: nine digits, weighted, divisible by 11.
+    d = _digits(v)
+    return len(d) == 9 and _weighted(d, [1, 4, 3, 7, 5, 8, 6, 9, 10]) % 11 == 0
+
+
+def _au_medicare(v: str) -> bool:
+    # Australia's Medicare card: the ninth digit checks the first eight.
+    d = _digits(v)
+    return len(d) >= 10 and _weighted(d, [1, 3, 7, 9, 1, 3, 7, 9]) % 10 == int(d[8])
+
+
+_VIN_WEIGHTS = [8, 7, 6, 5, 4, 3, 2, 10, 0, 9, 8, 7, 6, 5, 4, 3, 2]
+# Verhoeff's tables, row after row: multiplication in the group D5, and the permutation.
+_VERHOEFF_D = [int(c) for c in "0123456789123406789523401789563401289567401239567859876043216598710432765982104387659321049876543210"]
+_VERHOEFF_P = [int(c) for c in "01234567891576283094580379614289160437257046913258365840972146308529719431052876"]
+
+
+def _verhoeff(v: str) -> bool:
+    # India's Aadhaar: twelve digits with a Verhoeff check.
+    d = _digits(v)
+    if len(d) != 12:
+        return False
+    c = 0
+    for i in range(len(d)):
+        c = _VERHOEFF_D[c * 10 + _VERHOEFF_P[(i % 8) * 10 + int(d[len(d) - 1 - i])]]
+    return c == 0
+
+
+def _vin(v: str) -> bool:
+    # A vehicle's VIN: the ninth character checks the other sixteen (North American cars; many others follow it).
+    total = 0
+    for i in range(17):
+        at = "0123456789.ABCDEFGH..JKLMN.P.R..STUVWXYZ".find(v[i]) if i < len(v) else -1
+        total += (at % 10) * _VIN_WEIGHTS[i]
+    return "0123456789X"[total % 11] == v[8]
+
+
 def _nl_bsn(v: str) -> bool:
     # The Netherlands: the "eleven test".
     d = _digits(v)
@@ -221,4 +265,9 @@ CHECKS: dict[str, Callable[[str], bool]] = {
     "ie_pps": _ie_pps,
     "be_nn": _be_nn,
     "nl_bsn": _nl_bsn,
+    "ca_sin": _ca_sin,
+    "au_tfn": _au_tfn,
+    "au_medicare": _au_medicare,
+    "verhoeff": _verhoeff,
+    "vin": _vin,
 }

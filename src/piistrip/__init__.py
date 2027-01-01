@@ -21,7 +21,7 @@ It finds most details, not all of them. Read the result before sending it.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Optional
+from typing import Iterable, Optional
 
 from .detect import LABELS, Finding, detect, header_type
 from .pseudonymise import (
@@ -37,7 +37,7 @@ from .pseudonymise import (
     restore,
 )
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 __all__ = [
     "LABELS",
@@ -76,13 +76,52 @@ class Restored:
     unknown: list[str]
 
 
-def find(text: str) -> list[Entity]:
+def find(
+    text: str,
+    *,
+    dates: bool = False,
+    urls: bool = False,
+    always: Iterable[str] = (),
+    never: Iterable[str] = (),
+) -> list[Entity]:
     """The personal details found in `text`, in the order first found.
 
     Each one starts accepted; set `accepted = False` on any that should stay
     as it is, and add any that were missed with manual_entity().
+
+    `dates` takes out every date, not only a date of birth; `urls` every web
+    address. `always` are your own words to take out wherever they appear (a
+    client, a project); `never` are words to leave alone even when they look
+    like a detail.
     """
-    return entities_from(detect(text))
+    skip = {term.strip().lower() for term in never if term.strip()}
+    entities = [e for e in entities_from(detect(text, dates=dates, urls=urls)) if not any(v.lower() in skip for v in e.values)]
+    for term in always:
+        written = _spellings(text, term.strip())
+        listed = manual_entity("custom", written[0]) if written else None
+        if listed and not any(e.id == listed.id or any(v.lower() == listed.key for v in e.values) for e in entities):
+            entities.append(listed)
+    return entities
+
+
+def _spellings(text: str, term: str) -> list[str]:
+    """The ways `term` is written in `text`, whatever its case, in the order first met.
+
+    The key keeps the text's own spelling, so it comes back as it was.
+    """
+    lower, want = text.lower(), term.lower()
+    if not want:
+        return []
+    # A letter whose lower case is longer would shift every place after it: keep the term as given then.
+    if len(lower) != len(text):
+        return [term] if want in lower else []
+    found: list[str] = []
+    at = lower.find(want)
+    while at >= 0:
+        if text[at:at + len(want)] not in found:
+            found.append(text[at:at + len(want)])
+        at = lower.find(want, at + len(want))
+    return found
 
 
 def strip(text: str, entities: list[Entity], key: Optional[Key] = None) -> Stripped:
@@ -95,9 +134,17 @@ def strip(text: str, entities: list[Entity], key: Optional[Key] = None) -> Strip
     return Stripped(text=replace_all(text, matchers), key=new_key, entities=entities, counts=count_labels([text], matchers))
 
 
-def strip_text(text: str, key: Optional[Key] = None) -> Stripped:
-    """find() and strip() in one step, with every find accepted."""
-    return strip(text, find(text), key)
+def strip_text(
+    text: str,
+    key: Optional[Key] = None,
+    *,
+    dates: bool = False,
+    urls: bool = False,
+    always: Iterable[str] = (),
+    never: Iterable[str] = (),
+) -> Stripped:
+    """find() and strip() in one step, with every find accepted. The options are find()'s."""
+    return strip(text, find(text, dates=dates, urls=urls, always=always, never=never), key)
 
 
 def restore_text(text: str, key: Key) -> Restored:

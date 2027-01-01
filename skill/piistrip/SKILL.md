@@ -29,6 +29,8 @@ If it is not, ask the user before installing it: `pip install piistrip`.
    piistrip strip "<file>" --key "<file>.piistrip-key.json" -o "<file>.stripped.txt"
    ```
 
+   If the person gives words that must always go (a client, a project), put them in a file, one on each line, and add `--always "<that file>"`; add `--dates` or `--urls` if they ask for every date or web address to go too.
+
    The tool reports how many places it replaced. Several files that belong together should share one `--key`, so a person is the same label in all of them.
 
 3. **Read only the stripped copy**, and do the work the user asked for on it. Keep every label exactly as written, brackets and number included: `[Name 1]`, never "Name 1" or "the first person". A changed label cannot be turned back.

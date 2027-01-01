@@ -245,7 +245,10 @@ def _trim_name(run: str) -> Optional[str]:
 
 
 def _find_names(text: str) -> list[Finding]:
-    found = [*_context_names(text), *_listed_names(text), *_email_names(text)]
+    found = [
+        *_context_names(text), *_intro_names(text), *_speaker_names(text), *_listed_names(text), *_email_names(text),
+        *_lone_names(text),
+    ]
     found.extend(_list_neighbours(text, found))
 
     out: list[Finding] = []
@@ -322,7 +325,7 @@ def _listed_names(text: str) -> list[Span]:
     )
     out: list[Span] = []
     for span in _spans(text, runs):
-        out.extend(s for s in _without_titles(span) if _is_name_run(s[2]))
+        out.extend(s for s in _without_titles(span) if _is_name_run(s[2]) and not _is_place(text, s))
     out.extend(s for s in _spans(text, initials) if _is_initialled_name(s[2]))
     out.extend(s for s in _spans(text, capitals) if _is_capitals_name(s[2]))
     out.extend(s for s in _reversed_spans(text) if _is_reversed_name(s[2]))
@@ -426,6 +429,73 @@ def _known(word: str) -> bool:
     return k.first or k.surname
 
 
+def _has_sure_name(run: str) -> bool:
+    """A name with a word the lists are sure of."""
+    return any(_sure_first(w) or _sure_surname(w) for w in _name_words(run))
+
+
+def _intro_names(text: str) -> list[Span]:
+    """A name after words that introduce one.
+
+    After "My name is" any capitalised words count; after weaker words
+    ("this is", "by", "thanks") the lists must be sure of one of them, so
+    "by Friday" stays; after "I am", two words that both look like
+    names count too, and "I am Happy" stays.
+    """
+    words = RULES["words"]
+    strong = compile_js(r"(?<![\p{L}])" + _label_group(words["name_intros_strong"]) + r"[ \t]+(" + NAME_RUN + ")")
+    own = compile_js(r"(?<![\p{L}])" + _label_group(words["name_intros_self"]) + r"[ \t]+(" + NAME_RUN + ")")
+    weak = compile_js(r"(?<![\p{L}])" + _label_group(words["name_intros"]) + r"[ \t]+(" + NAME_RUN + ")")
+
+    def listed(run: str) -> bool:
+        return _looks_like_a_name(run) and _has_sure_name(run)
+
+    def full_name(run: str) -> bool:
+        # Two or more words that all look like names are a full name, known to the lists or not: "I'm Abelardo Trevisano".
+        parts = _name_words(run)
+        return len(parts) >= 2 and all(w.lower() not in NOT_NAMES and name_likeness(w) >= 0.5 for w in parts)
+
+    return [
+        *_tail_spans(text, strong),
+        *(s for s in _tail_spans(text, own) if listed(s[2]) or full_name(s[2])),
+        *(s for s in _tail_spans(text, weak) if listed(s[2])),
+    ]
+
+
+_SPEAKER = compile_js(r"""(?:^|\n)[ \t>]*(\p{Lu}\p{Ll}+)(?=[ \t]*:[ \t]*["“']?\p{L})""")
+_LONE = compile_js(r"(?<![\p{L}\p{N}'’-])\p{Lu}\p{Ll}{2,}(?![\p{L}\p{N}-])")
+PLACES = frozenset(RULES["words"]["places"])
+# "San Francisco", "Los Angeles": the word after one of these is part of a place.
+_PLACE_START = compile_js(r"(?<![\p{L}])(?:" + "|".join(RULES["words"]["place_starts"]) + r")[ \t]+$")
+_PLACE_FIRST = compile_js(r"^(?:" + "|".join(RULES["words"]["place_starts"]) + r")[ \t]")
+
+
+def _is_place(text: str, span: Span) -> bool:
+    """A place, not a person: the run starts with "San" or "Los", or comes straight after one."""
+    return bool(_PLACE_FIRST.search(span[2]) or _PLACE_START.search(text[max(0, span[0] - 8):span[0]]))
+
+
+def _speaker_names(text: str) -> list[Span]:
+    """Who speaks, in a script or a chat: "Lisa: Remember me?".
+
+    Only a first name the lists are sure of, so "Note:" and "Subject:" stay.
+    """
+    return [s for s in _tail_spans(text, _SPEAKER) if _sure_first(s[2])]
+
+
+def _lone_names(text: str) -> list[Span]:
+    """A first name on its own, with nothing around it to say so: "Remember me, Nathan?".
+
+    Only one the lists are sure of: not also an everyday word ("Will",
+    "Grace") and not also a place ("Georgia", "Florence").
+    """
+    return [
+        s for s in _spans(text, _LONE)
+        if _sure_first(s[2]) and s[2].lower() not in NOT_NAMES and s[2].lower() not in PLACES
+        and not _is_place(text, s)
+    ]
+
+
 def _looks_like_a_name(run: str) -> bool:
     """Words after "From:" or a sign-off that look like a name, not "The Finance Team"."""
     words = _name_words(_trim_name(run) or "")
@@ -483,7 +553,7 @@ def _find_addresses(text: str) -> list[Finding]:
 
     street = compile_js(
         r"(?:\b(?:Unit|Flat|Apartment|Apt|Suite|Woonstel)[ \t]+\w+,?[ \t]+)?\b\d{1,5}[A-Za-z]?(?:[ \t]*[-–][ \t]*\d{1,5})?,?[ \t]+(?:"
-        + WORD + r"[ \t]+){0,4}" + STREET + r"\b\.?" + address["after_street"] + tail
+        + WORD + r"[ \t]+){0,4}" + STREET + r"(?![\p{L}\p{N}])\.?" + address["after_street"] + tail
     )
     out.extend(Finding(s, e, "address", v) for s, e, v in _spans(text, street))
 
@@ -554,6 +624,10 @@ def _phone_ok(value: str) -> bool:
     return value.startswith(("+", "0", "(0")) and 9 <= len(d) <= 15
 
 
+# One ten-digit number in eleven passes the NHS check by chance, so that find is weak:
+# "account number 4578396576" stays a bank account.
+_WEAK_SHAPES = frozenset(["nhs"])
+
 _SHAPES: list[tuple[str, str, Optional[Callable[[str], bool]]]] = [
     (r"(?<![\w.+-])[\w.+-]+@[A-Za-z\d-]+(?:\.[A-Za-z\d-]+)*\.[A-Za-z]{2,}\b", "email", None),
     (r"(?<![\d])\d{6}[ ]?\d{4}[ ]?\d{3}(?!\d)", "sa_id", lambda v: is_sa_id(_digits_of(v))),
@@ -574,6 +648,7 @@ class _Rule:
     pattern: re.Pattern[str]
     group: bool  # its last group is the detail
     weak: bool
+    option: Optional[str]  # only when the caller asks for it: "dates", "urls"
     check: Optional[Callable[[str], bool]]
 
 
@@ -587,6 +662,7 @@ def _rule(rule: dict) -> _Rule:
         pattern=compile_js(rule["pattern"].replace("{labels}", labels)),
         group=rule.get("group") is True,
         weak=rule.get("weak") is True,
+        option=rule.get("option"),
         check=CHECKS[name] if name else None,
     )
 
@@ -604,7 +680,7 @@ _AFTER_LABELS: list[tuple[list[str], str, str]] = [
 ]
 
 
-def detect(text: str, hint: Optional[str] = None) -> list[Finding]:
+def detect(text: str, hint: Optional[str] = None, *, dates: bool = False, urls: bool = False) -> list[Finding]:
     """Every personal detail found in `text`, without overlaps, in order.
 
     `hint` says what the whole text is, when the caller knows (a table cell
@@ -624,8 +700,15 @@ def detect(text: str, hint: Optional[str] = None) -> list[Finding]:
 
     found: list[Finding] = []
     for pattern, kind, ok in _SHAPES:
-        found.extend(Finding(s, e, kind, v) for s, e, v in _spans(text, compile_js(pattern)) if ok is None or ok(v))
+        found.extend(
+            Finding(s, e, kind, v, weak=kind in _WEAK_SHAPES)
+            for s, e, v in _spans(text, compile_js(pattern))
+            if ok is None or ok(v)
+        )
+    wanted = {"dates": dates, "urls": urls}
     for rule in _RULES:
+        if rule.option and not wanted[rule.option]:
+            continue
         for s, e, v in (_tail_spans if rule.group else _spans)(text, rule.pattern):
             if rule.check is None or rule.check(v):
                 found.append(Finding(s, e, rule.type, v, weak=rule.weak))

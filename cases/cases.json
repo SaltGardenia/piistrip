@@ -1958,8 +1958,13 @@
  },
  {
   "text": "Routing number 123456789 is not valid.",
-  "findings": [],
-  "stripped": "Routing number 123456789 is not valid."
+  "findings": [
+   [
+    "routing",
+    "123456789"
+   ]
+  ],
+  "stripped": "Routing number [Routing number 1] is not valid."
  },
  {
   "text": "Driver's license: D1234567",
@@ -2672,8 +2677,13 @@
  },
  {
   "text": "Card 2307733725847514 is not a card number.",
-  "findings": [],
-  "stripped": "Card 2307733725847514 is not a card number."
+  "findings": [
+   [
+    "card",
+    "2307733725847514"
+   ]
+  ],
+  "stripped": "Card [Card 1] is not a card number."
  },
  {
   "text": "Build 1704067200000 finished.",
@@ -2762,5 +2772,574 @@
    ]
   ],
   "stripped": "Herr [Name 1] und Frau [Name 2] kommen morgen."
+ },
+ {
+  "text": "Your refund will be paid into account number 4578396576.",
+  "findings": [
+   [
+    "bank_account",
+    "4578396576"
+   ]
+  ],
+  "stripped": "Your refund will be paid into account number [Bank account 1]."
+ },
+ {
+  "text": "NHS number 457 839 6576 is on file.",
+  "findings": [
+   [
+    "nhs",
+    "457 839 6576"
+   ]
+  ],
+  "stripped": "NHS number [NHS number 1] is on file."
+ },
+ {
+  "text": "Her number is 4578396576.",
+  "findings": [
+   [
+    "nhs",
+    "4578396576"
+   ]
+  ],
+  "stripped": "Her number is [NHS number 1]."
+ },
+ {
+  "text": "Tax reference 4578396576 applies.",
+  "findings": [
+   [
+    "tax_ref",
+    "4578396576"
+   ]
+  ],
+  "stripped": "Tax reference [Tax number 1] applies."
+ },
+ {
+  "text": "My name is Akinori.",
+  "findings": [
+   [
+    "name",
+    "Akinori"
+   ]
+  ],
+  "stripped": "My name is [Name 1]."
+ },
+ {
+  "text": "I'm Abelardo Trevisano, originally from Porto.",
+  "findings": [
+   [
+    "name",
+    "Abelardo Trevisano"
+   ]
+  ],
+  "stripped": "I'm [Name 1], originally from Porto."
+ },
+ {
+  "text": "I am Happy to help.",
+  "findings": [],
+  "stripped": "I am Happy to help."
+ },
+ {
+  "text": "This is Monday's report.",
+  "findings": [],
+  "stripped": "This is Monday's report."
+ },
+ {
+  "text": "Lisa: Remember me, Nathan?\nNathan: No.",
+  "findings": [
+   [
+    "name",
+    "Lisa"
+   ],
+   [
+    "name",
+    "Nathan"
+   ],
+   [
+    "name",
+    "Nathan"
+   ]
+  ],
+  "stripped": "[Name 1]: Remember me, [Name 2]?\n[Name 2]: No."
+ },
+ {
+  "text": "Note: please read.\nSubject: the budget",
+  "findings": [],
+  "stripped": "Note: please read.\nSubject: the budget"
+ },
+ {
+  "text": "They had four: Efimiya, Mary, Ariana and Teresa.",
+  "findings": [
+   [
+    "name",
+    "Mary"
+   ],
+   [
+    "name",
+    "Ariana"
+   ],
+   [
+    "name",
+    "Teresa"
+   ]
+  ],
+  "stripped": "They had four: Efimiya, [Name 1], [Name 2] and [Name 3]."
+ },
+ {
+  "text": "She moved to Georgia with Will and Grace.",
+  "findings": [],
+  "stripped": "She moved to Georgia with Will and Grace."
+ },
+ {
+  "text": "Directed by Valentine S. Yermakov and starring Yermakov.",
+  "findings": [
+   [
+    "name",
+    "Valentine S. Yermakov"
+   ]
+  ],
+  "stripped": "Directed by [Name 1] and starring [Name 1]."
+ },
+ {
+  "text": "Me llamo Javier.",
+  "findings": [
+   [
+    "name",
+    "Javier"
+   ]
+  ],
+  "stripped": "Me llamo [Name 1]."
+ },
+ {
+  "text": "Ich heiße Jürgen Vogel.",
+  "findings": [
+   [
+    "name",
+    "Jürgen Vogel"
+   ]
+  ],
+  "stripped": "Ich heiße [Name 1]."
+ },
+ {
+  "text": "Thanks Priya, that works.",
+  "findings": [
+   [
+    "name",
+    "Priya"
+   ]
+  ],
+  "stripped": "Thanks [Name 1], that works."
+ },
+ {
+  "text": "Paid by Friday.",
+  "findings": [],
+  "stripped": "Paid by Friday."
+ },
+ {
+  "text": "Jennifer's report is late.",
+  "findings": [
+   [
+    "name",
+    "Jennifer"
+   ]
+  ],
+  "stripped": "[Name 1]'s report is late."
+ },
+ {
+  "text": "Emirates ID 784-1990-1234567-6.",
+  "findings": [
+   [
+    "national_id",
+    "784-1990-1234567-6"
+   ]
+  ],
+  "stripped": "Emirates ID [National ID 1]."
+ },
+ {
+  "text": "Emirates ID 784-1990-1234567-7.",
+  "findings": [],
+  "stripped": "Emirates ID 784-1990-1234567-7."
+ },
+ {
+  "text": "SIN 130 692 544",
+  "findings": [
+   [
+    "national_id",
+    "130 692 544"
+   ]
+  ],
+  "stripped": "SIN [National ID 1]"
+ },
+ {
+  "text": "Her social insurance number is 130692544.",
+  "findings": [
+   [
+    "national_id",
+    "130692544"
+   ]
+  ],
+  "stripped": "Her social insurance number is [National ID 1]."
+ },
+ {
+  "text": "SIN 130 692 545",
+  "findings": [],
+  "stripped": "SIN 130 692 545"
+ },
+ {
+  "text": "Send it to Toronto, ON M5V 2T6.",
+  "findings": [
+   [
+    "postcode",
+    "M5V 2T6"
+   ]
+  ],
+  "stripped": "Send it to Toronto, ON [Postcode 1]."
+ },
+ {
+  "text": "TFN 123 456 782",
+  "findings": [
+   [
+    "national_id",
+    "123 456 782"
+   ]
+  ],
+  "stripped": "TFN [National ID 1]"
+ },
+ {
+  "text": "TFN 123 456 783",
+  "findings": [],
+  "stripped": "TFN 123 456 783"
+ },
+ {
+  "text": "Medicare 2123 45670 1",
+  "findings": [
+   [
+    "national_id",
+    "2123 45670 1"
+   ]
+  ],
+  "stripped": "Medicare [National ID 1]"
+ },
+ {
+  "text": "Medicare 2123 45671 1",
+  "findings": [],
+  "stripped": "Medicare 2123 45671 1"
+ },
+ {
+  "text": "Aadhaar 2341 2341 2340",
+  "findings": [
+   [
+    "national_id",
+    "2341 2341 2340"
+   ]
+  ],
+  "stripped": "Aadhaar [National ID 1]"
+ },
+ {
+  "text": "Her number 2341 2341 2340 is on the form.",
+  "findings": [
+   [
+    "national_id",
+    "2341 2341 2340"
+   ]
+  ],
+  "stripped": "Her number [National ID 1] is on the form."
+ },
+ {
+  "text": "Aadhaar 2341 2341 2341",
+  "findings": [],
+  "stripped": "Aadhaar 2341 2341 2341"
+ },
+ {
+  "text": "PAN ABCPE1234F",
+  "findings": [
+   [
+    "tax_ref",
+    "ABCPE1234F"
+   ]
+  ],
+  "stripped": "PAN [Tax number 1]"
+ },
+ {
+  "text": "PIN code 110001",
+  "findings": [
+   [
+    "postcode",
+    "110001"
+   ]
+  ],
+  "stripped": "PIN code [Postcode 1]"
+ },
+ {
+  "text": "Postcode: 1012 AB",
+  "findings": [
+   [
+    "postcode",
+    "1012 AB"
+   ]
+  ],
+  "stripped": "Postcode: [Postcode 1]"
+ },
+ {
+  "text": "Number plate AB12 CDE was seen.",
+  "findings": [
+   [
+    "vehicle",
+    "AB12 CDE"
+   ]
+  ],
+  "stripped": "Number plate [Vehicle 1] was seen."
+ },
+ {
+  "text": "The bakkie, ND 123 GP, is white.",
+  "findings": [
+   [
+    "vehicle",
+    "ND 123 GP"
+   ]
+  ],
+  "stripped": "The bakkie, [Vehicle 1], is white."
+ },
+ {
+  "text": "Cape plate CA 123-456.",
+  "findings": [
+   [
+    "vehicle",
+    "CA 123-456"
+   ]
+  ],
+  "stripped": "Cape plate [Vehicle 1]."
+ },
+ {
+  "text": "VIN 1HGCM82633A004352",
+  "findings": [
+   [
+    "vehicle",
+    "1HGCM82633A004352"
+   ]
+  ],
+  "stripped": "VIN [Vehicle 1]"
+ },
+ {
+  "text": "Part 1HGCM82633A004353 is not a VIN.",
+  "findings": [],
+  "stripped": "Part 1HGCM82633A004353 is not a VIN."
+ },
+ {
+  "text": "License plate: 7ABC123",
+  "findings": [
+   [
+    "vehicle",
+    "7ABC123"
+   ]
+  ],
+  "stripped": "License plate: [Vehicle 1]"
+ },
+ {
+  "text": "Chassis no WVWZZZ1JZXW000001",
+  "findings": [
+   [
+    "vehicle",
+    "WVWZZZ1JZXW000001"
+   ]
+  ],
+  "stripped": "Chassis no [Vehicle 1]"
+ },
+ {
+  "text": "Sofie lives at 69 Av Sidi Lakhmi.",
+  "findings": [
+   [
+    "name",
+    "Sofie"
+   ],
+   [
+    "address",
+    "69 Av Sidi Lakhmi"
+   ]
+  ],
+  "stripped": "[Name 1] lives at [Address 1]."
+ },
+ {
+  "text": "His address is 6138 Via Roma 131; call first.",
+  "findings": [
+   [
+    "address",
+    "6138 Via Roma 131"
+   ]
+  ],
+  "stripped": "His address is [Address 1]; call first."
+ },
+ {
+  "text": "Admitted 12/03/2024, discharged March 15, 2024.",
+  "options": {
+   "dates": true
+  },
+  "findings": [
+   [
+    "date",
+    "12/03/2024"
+   ],
+   [
+    "date",
+    "March 15, 2024"
+   ]
+  ],
+  "stripped": "Admitted [Date 1], discharged [Date 2]."
+ },
+ {
+  "text": "See https://example.com/users/jsmith?id=4 for more.",
+  "options": {
+   "urls": true
+  },
+  "findings": [
+   [
+    "url",
+    "https://example.com/users/jsmith?id=4"
+   ]
+  ],
+  "stripped": "See [Web address 1] for more."
+ },
+ {
+  "text": "On 2 April 2024 she posted at www.example.org/blog. Version 1.2.3 of 2024-04-02.",
+  "options": {
+   "dates": true,
+   "urls": true
+  },
+  "findings": [
+   [
+    "date",
+    "2 April 2024"
+   ],
+   [
+    "url",
+    "www.example.org/blog"
+   ],
+   [
+    "date",
+    "2024-04-02"
+   ]
+  ],
+  "stripped": "On [Date 1] she posted at [Web address 1]. Version 1.2.3 of [Date 2]."
+ },
+ {
+  "text": "On 2 April 2024 she posted at www.example.org/blog.",
+  "findings": [],
+  "stripped": "On 2 April 2024 she posted at www.example.org/blog."
+ },
+ {
+  "text": "Date of birth: 17/04/1985, seen 18/04/2024.",
+  "options": {
+   "dates": true
+  },
+  "findings": [
+   [
+    "dob",
+    "17/04/1985"
+   ],
+   [
+    "date",
+    "18/04/2024"
+   ]
+  ],
+  "stripped": "Date of birth: [Date of birth 1], seen [Date 1]."
+ },
+ {
+  "text": "Dear Thabo Mokoena, the project is called Blue Heron.",
+  "findings": [
+   [
+    "name",
+    "Thabo Mokoena"
+   ]
+  ],
+  "stripped": "Dear [Name 1], the project is called Blue Heron."
+ },
+ {
+  "text": "The dog is named Rex Thunder.",
+  "findings": [
+   [
+    "name",
+    "Rex Thunder"
+   ]
+  ],
+  "stripped": "The dog is named [Name 1]."
+ },
+ {
+  "text": "Dear Policyholder,",
+  "findings": [],
+  "stripped": "Dear Policyholder,"
+ },
+ {
+  "text": "The Lender may recover costs from the Borrower.",
+  "findings": [],
+  "stripped": "The Lender may recover costs from the Borrower."
+ },
+ {
+  "text": "Offices in San Francisco and Los Angeles.",
+  "findings": [],
+  "stripped": "Offices in San Francisco and Los Angeles."
+ },
+ {
+  "text": "10 Kartons mit je 24 Stück.",
+  "findings": [],
+  "stripped": "10 Kartons mit je 24 Stück."
+ },
+ {
+  "text": "The card number was 1234 5678 1234 5678 and it expired.",
+  "findings": [
+   [
+    "card",
+    "1234 5678 1234 5678"
+   ]
+  ],
+  "stripped": "The card number was [Card 1] and it expired."
+ },
+ {
+  "text": "Credit Card Number: 3007-5662-3449-2611",
+  "findings": [
+   [
+    "card",
+    "3007-5662-3449-2611"
+   ]
+  ],
+  "stripped": "Credit Card Number: [Card 1]"
+ },
+ {
+  "text": "Bank Routing Number: 336305915",
+  "findings": [
+   [
+    "routing",
+    "336305915"
+   ]
+  ],
+  "stripped": "Bank Routing Number: [Routing number 1]"
+ },
+ {
+  "text": "A sample password is \"W&$5VwmLDi%GG7\".",
+  "findings": [
+   [
+    "secret",
+    "W&$5VwmLDi%GG7"
+   ]
+  ],
+  "stripped": "A sample password is \"[Secret 1]\"."
+ },
+ {
+  "text": "Keep your password (1dN(x0KaDLtvgZgF!) safe.",
+  "findings": [
+   [
+    "secret",
+    "1dN(x0KaDLtvgZgF!"
+   ]
+  ],
+  "stripped": "Keep your password ([Secret 1]) safe."
+ },
+ {
+  "text": "The password is \"required\" here.",
+  "findings": [],
+  "stripped": "The password is \"required\" here."
+ },
+ {
+  "text": "Flights from Denver to Houston and on to India.",
+  "findings": [],
+  "stripped": "Flights from Denver to Houston and on to India."
  }
 ]

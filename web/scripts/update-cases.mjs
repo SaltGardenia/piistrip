@@ -11,7 +11,9 @@
  *
  *	  node scripts/update-cases.mjs            rewrite the answers
  *	  node scripts/update-cases.mjs more.txt   also add each line of more.txt
- *	                                           as a new case (\n for a line break)
+ *	                                           as a new case (\n for a line break;
+ *	                                           start a line with "[dates,urls] " to
+ *	                                           switch those options on for it)
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -26,21 +28,28 @@ const { assignLabels, buildMatchers, entitiesFrom, replaceAll } = await import('
 const here = (path) => new URL(path, import.meta.url);
 useNameData(JSON.parse(readFileSync(here('../engine/names.json'), 'utf8')));
 
-/** @param {string} text */
-export function answer(text) {
-	const findings = detect(text);
+/**
+ * @param {string} text
+ * @param {{dates?: boolean, urls?: boolean}} [options] a case that switches these on carries them
+ */
+export function answer(text, options) {
+	const findings = detect(text, null, options ?? {});
 	const entities = entitiesFrom(findings);
 	const {labels} = assignLabels(entities);
-	return {text, findings: findings.map((f) => [f.type, f.value]), stripped: replaceAll(text, buildMatchers(entities, labels))};
+	return {text, ...(options ? {options} : {}), findings: findings.map((f) => [f.type, f.value]), stripped: replaceAll(text, buildMatchers(entities, labels))};
 }
 
 const file = here('../../cases/cases.json');
-const texts = JSON.parse(readFileSync(file, 'utf8')).map((c) => c.text);
+/** @type {Map<string, {dates?: boolean, urls?: boolean}|undefined>} text => its options */
+const cases = new Map(JSON.parse(readFileSync(file, 'utf8')).map((c) => [c.text, c.options]));
 if (process.argv[2]) {
 	for (const line of readFileSync(process.argv[2], 'utf8').split('\n')) {
-		if (line.trim()) texts.push(line.replace(/\\n/g, '\n').replace(/\\t/g, '\t'));
+		if (!line.trim()) continue;
+		// "[dates,urls] the text" switches those options on for that case.
+		const m = /^\[([a-z,]+)\] (.*)$/.exec(line);
+		const text = (m?.[2] ?? line).replace(/\\n/g, '\n').replace(/\\t/g, '\t');
+		if (!cases.has(text)) cases.set(text, m?.[1] ? Object.fromEntries(m[1].split(',').map((name) => [name, true])) : undefined);
 	}
 }
-const unique = [...new Set(texts)];
-writeFileSync(file, JSON.stringify(unique.map(answer), null, 1) + '\n');
-console.log(`${unique.length} cases written`);
+writeFileSync(file, JSON.stringify([...cases].map(([text, options]) => answer(text, options)), null, 1) + '\n');
+console.log(`${cases.size} cases written`);

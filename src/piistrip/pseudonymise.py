@@ -95,9 +95,11 @@ def key_of(kind: str, value: str) -> str:
         return trim(one_space(_DOTS_COMMAS.sub(" ", v.lower())))
     if kind == "email":
         return v.lower()
-    if kind in ("dob", "gps"):
+    if kind in ("dob", "date", "gps"):
         return one_space(v)
-    if kind == "secret":
+    if kind == "custom":
+        return one_space(v.lower())
+    if kind in ("secret", "url"):
         # Every character counts, and so does its case.
         return v
     return _SPACE_DASH.sub("", v.upper())

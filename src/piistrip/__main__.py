@@ -45,6 +45,13 @@ def _save_key(path: Path, key: dict) -> None:
         pass  # a file system without permissions (Windows): the file is still written
 
 
+def _lines(path: str | None) -> list[str]:
+    """The lines of a word-list file that are not empty."""
+    if not path:
+        return []
+    return [line.strip() for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="piistrip", description="Take the personal details out of text, and put them back from a key.")
     parser.add_argument("--version", action="version", version=f"piistrip {__version__}")
@@ -54,18 +61,25 @@ def main(argv: list[str] | None = None) -> int:
         command.add_argument("file", nargs="?", default="-", help='the text file, or "-" for standard input (the default)')
         command.add_argument("--key", required=True, help="the key file: written by strip, read by restore")
         command.add_argument("-o", "--output", default="-", help='where to write the result, or "-" for standard output (the default)')
+    strip_command = commands.choices["strip"]
+    strip_command.add_argument("--dates", action="store_true", help="also take out every date, not only a date of birth")
+    strip_command.add_argument("--urls", action="store_true", help="also take out every web address")
+    strip_command.add_argument("--always", metavar="FILE", help="a file of your own words to take out wherever they appear, one on each line")
+    strip_command.add_argument("--never", metavar="FILE", help="a file of words to leave alone, one on each line")
     args = parser.parse_args(argv)
 
     key_path = Path(args.key)
     try:
         text = _read(args.file)
         earlier = parse_key(key_path.read_text(encoding="utf-8")) if key_path.exists() else None
+        always = _lines(args.always) if args.command == "strip" else []
+        never = _lines(args.never) if args.command == "strip" else []
     except (OSError, ValueError) as error:
         print(f"piistrip: {error}", file=sys.stderr)
         return 1
 
     if args.command == "strip":
-        done = strip_text(text, earlier)
+        done = strip_text(text, earlier, dates=args.dates, urls=args.urls, always=always, never=never)
         _save_key(key_path, done.key)
         _write(args.output, done.text)
         print(f"piistrip: {sum(done.counts.values())} places replaced, {len(done.key['entries'])} details in {key_path}. Read the result before you send it: not every detail is found.", file=sys.stderr)

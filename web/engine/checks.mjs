@@ -28,6 +28,10 @@ const weighted = (d, weights) => weights.reduce((sum, w, i) => sum + w * Number(
 
 const DNI_LETTERS = 'TRWAGMYFPDXBNJZSQVHLCKE';
 const CF_ODD = [1, 0, 5, 7, 9, 13, 15, 17, 19, 21, 2, 4, 18, 20, 11, 3, 6, 8, 12, 14, 16, 10, 22, 25, 24, 23];
+const VIN_WEIGHTS = [8, 7, 6, 5, 4, 3, 2, 10, 0, 9, 8, 7, 6, 5, 4, 3, 2];
+// Verhoeff's tables, row after row: multiplication in the group D5, and the permutation.
+const VERHOEFF_D = [...'0123456789123406789523401789563401289567401239567859876043216598710432765982104387659321049876543210'].map(Number);
+const VERHOEFF_P = [...'01234567891576283094580379614289160437257046913258365840972146308529719431052876'].map(Number);
 const EIN_PREFIXES = new Set('01 02 03 04 05 06 10 11 12 13 14 15 16 20 21 22 23 24 25 26 27 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 71 72 73 74 75 76 77 80 81 82 83 84 85 86 87 88 90 91 92 93 94 95 98 99'.split(' '));
 
 /** @type {Record<string, (value: string) => boolean>} */
@@ -150,6 +154,34 @@ export const CHECKS = {
 		const base = Number(d.slice(0, 9));
 		const check = Number(d.slice(9));
 		return 97 - (base % 97) === check || 97 - ((2000000000 + base) % 97) === check;
+	},
+
+	// Canada's social insurance number: nine digits with a Luhn check; none starts with 0 or 8.
+	ca_sin: (v) => { const d = digits(v); return d.length === 9 && d[0] !== '0' && d[0] !== '8' && luhn(d); },
+
+	// Australia's tax file number: nine digits, weighted, divisible by 11.
+	au_tfn: (v) => { const d = digits(v); return d.length === 9 && weighted(d, [1, 4, 3, 7, 5, 8, 6, 9, 10]) % 11 === 0; },
+
+	// Australia's Medicare card: the ninth digit checks the first eight.
+	au_medicare: (v) => { const d = digits(v); return d.length >= 10 && weighted(d, [1, 3, 7, 9, 1, 3, 7, 9]) % 10 === Number(d[8]); },
+
+	// India's Aadhaar: twelve digits with a Verhoeff check.
+	verhoeff: (v) => {
+		const d = digits(v);
+		if (d.length !== 12) return false;
+		let c = 0;
+		for (let i = 0; i < d.length; i++) c = VERHOEFF_D[c * 10 + (VERHOEFF_P[(i % 8) * 10 + Number(d[d.length - 1 - i])] ?? 0)] ?? 0;
+		return c === 0;
+	},
+
+	// A vehicle's VIN: the ninth character checks the other sixteen (North American cars; many others follow it).
+	vin: (v) => {
+		let sum = 0;
+		for (let i = 0; i < 17; i++) {
+			const at = '0123456789.ABCDEFGH..JKLMN.P.R..STUVWXYZ'.indexOf(v[i] ?? '');
+			sum += (at % 10) * (VIN_WEIGHTS[i] ?? 0);
+		}
+		return '0123456789X'[sum % 11] === v[8];
 	},
 
 	// The Netherlands: the "eleven test".

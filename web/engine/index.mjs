@@ -27,6 +27,15 @@ import { assignLabels, buildMatchers, countLabels, entitiesFrom, manualEntity, m
 /** @typedef {import('./pseudonymise.mjs').KeyFile} KeyFile */
 /** @typedef {import('./pseudonymise.mjs').Entity} Entity */
 /** @typedef {import('./pseudonymise.mjs').Matcher} Matcher */
+/**
+ * What to look for beyond the usual.
+ *
+ * @typedef {object} Options
+ * @property {boolean} [dates] take out every date, not only a date of birth
+ * @property {boolean} [urls] take out every web address
+ * @property {string[]} [always] your own words to take out wherever they appear (a client, a project)
+ * @property {string[]} [never] words to leave alone even when they look like a detail
+ */
 
 /**
  * Load the name lists (about 150 KB compressed; the Python version reads the same file) if they are not in yet.
@@ -42,11 +51,38 @@ export async function loadNames() {
  * starts accepted; set `accepted = false` on any that should stay as it is.
  *
  * @param {string} text
+ * @param {Options} [options]
  * @returns {Promise<Entity[]>}
  */
-export async function find(text) {
+export async function find(text, options = {}) {
 	await loadNames();
-	return entitiesFrom(detect(text));
+	const never = new Set((options.never ?? []).map((term) => term.trim().toLowerCase()).filter(Boolean));
+	const entities = entitiesFrom(detect(text, null, options)).filter((e) => !e.values.some((v) => never.has(v.toLowerCase())));
+	for (const term of options.always ?? []) {
+		const written = spellings(text, term.trim());
+		const listed = written.length ? manualEntity('custom', written[0]) : null;
+		if (listed && !entities.some((e) => e.id === listed.id || e.values.some((v) => v.toLowerCase() === listed.key))) entities.push(listed);
+	}
+	return entities;
+}
+
+/**
+ * The ways `term` is written in `text`, whatever its case, in the order
+ * first met: the key keeps the text's own spelling, so it comes back as it was.
+ *
+ * @param {string} text
+ * @param {string} term
+ * @returns {string[]}
+ */
+function spellings(text, term) {
+	const lower = text.toLowerCase();
+	const want = term.toLowerCase();
+	if (!want) return [];
+	// A letter whose lower case is longer would shift every place after it: keep the term as given then.
+	if (lower.length !== text.length) return lower.includes(want) ? [term] : [];
+	const found = new Set();
+	for (let at = lower.indexOf(want); at >= 0; at = lower.indexOf(want, at + want.length)) found.add(text.slice(at, at + want.length));
+	return [...found];
 }
 
 /**
@@ -71,10 +107,11 @@ export function strip(text, entities, key = null) {
  *
  * @param {string} text
  * @param {KeyFile|null} [key] a key from earlier, so the same detail keeps its label
+ * @param {Options} [options]
  * @returns {Promise<{text: string, key: KeyFile, entities: Entity[]}>}
  */
-export async function stripText(text, key = null) {
-	const entities = await find(text);
+export async function stripText(text, key = null, options = {}) {
+	const entities = await find(text, options);
 	const done = strip(text, entities, key);
 	return {text: done.text, key: done.key, entities};
 }

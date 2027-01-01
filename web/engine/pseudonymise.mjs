@@ -69,8 +69,12 @@ export function keyOf(type, value) {
 		case 'email':
 			return v.toLowerCase();
 		case 'dob':
+		case 'date':
 		case 'gps':
 			return v.replace(/\s+/g, ' ');
+		case 'custom':
+			return v.toLowerCase().replace(/\s+/g, ' ');
+		case 'url':
 		case 'secret':
 			// Every character counts, and so does its case.
 			return v;

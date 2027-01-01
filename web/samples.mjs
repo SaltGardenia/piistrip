@@ -81,8 +81,7 @@ function southAfrica(r) {
 	const street = pick(r, ['Protea Street', 'Jacaranda Avenue', 'Church Street', 'Main Road', 'Kerk Straat']);
 	const b = birth(r);
 	const id = valid(() => `${pad(b.year % 100)}${pad(b.month)}${pad(b.day)}${digits(r, 4)}08${between(r, 0, 9)}`, isSaId);
-	// One ten-digit number in eleven happens to pass the NHS check and would be labelled as one.
-	const account = valid(() => digits(r, 10), (v) => !isNhsNumber(v));
+	const account = digits(r, 10);
 	const signer = `${pick(r, ['Refilwe', 'Andile', 'Marius', 'Fatima'])} ${pick(r, ['Mabaso', 'Pillay', 'Venter', 'Zulu'])}`;
 	return [
 		`Dear ${first} ${last},`,

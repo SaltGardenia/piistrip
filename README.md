@@ -59,6 +59,20 @@ entities.append(manual_entity("name", "Blue Heron"))   # one that was missed
 stripped = strip(text, entities)
 ```
 
+### Switches and your own word lists
+
+```python
+strip_text(
+    text,
+    dates=True,                          # every date, not only a date of birth
+    urls=True,                           # every web address
+    always=["Project Kestrel", "Acme"],  # your own words: a client, a project, a product
+    never=["Victoria Falls"],            # words to leave alone even when they look like a detail
+)
+```
+
+`find` takes the same four. Your own words are found in any case and come back as they were written.
+
 ## Use it on the command line
 
 ```
@@ -67,6 +81,8 @@ piistrip restore answer.txt --key key.json -o restored.txt
 ```
 
 Leave out the file to read from standard input, and `-o` to write to standard output. The key file is written so that only you can read it.
+
+`strip` also takes `--dates`, `--urls`, `--always words.txt` and `--never words.txt` (one word or phrase on each line).
 
 ## Use it in JavaScript
 
@@ -80,6 +96,9 @@ import { stripText, restoreText } from 'piistrip';
 const stripped = await stripText('Dear Thabo Mokoena, call 082 555 1234.');
 // stripped.text: "Dear [Name 1], call [Phone 1]."
 const back = restoreText(answer, stripped.key);
+
+// The same switches and word lists as the Python package:
+await stripText(text, null, {dates: true, urls: true, always: ['Project Kestrel'], never: ['Victoria Falls']});
 ```
 
 The same rules as the Python package, for the browser and Node 20 or later. No other packages, and no network code.
@@ -108,39 +127,44 @@ It covers files on your machine. Anything you type or paste into the chat itself
 | **South Africa:** ID numbers | Street addresses (US, UK, South African, German, French, Spanish, Italian and Dutch shapes) |
 | **UK:** National Insurance and NHS numbers, postcodes, driving licence numbers | Dates of birth |
 | **US:** Social Security numbers, employer numbers (EIN), ZIP codes after a state | Passport, tax, bank account, routing and sort code numbers |
+| **UAE, Canada, Australia, India:** Emirates ID, Canadian postal codes, Aadhaar numbers, Indian PAN | Canadian social insurance numbers, Australian tax file and Medicare numbers |
 | **Europe:** German tax ID, French social security number, Spanish DNI and NIE, Italian codice fiscale, Polish PESEL, Swedish and Danish personal numbers, Irish PPS, Belgian national number, VAT numbers | Dutch BSN, driving licences, medical record and member numbers |
 | **Places:** GPS coordinates | ZIP codes, latitude and longitude after their label |
 | **Computers:** IP addresses (v4 and v6), MAC addresses | Passwords, API keys and tokens after their label |
 | **Secrets:** API keys and tokens of well-known services, private keys, passwords inside web addresses | |
+| **Vehicles:** VINs, UK and South African number plates | Number plates after their label |
+| **Only when you ask:** every date (`dates`), every web address (`urls`) | Your own words (`always`) |
 
-Names are found from words such as "Dear", "Mr", "Herr", "Madame", "Señor" and "Kind regards", from lists of about 45,000 first names and surnames, and from the names in email addresses.
+Names are found from words such as "Dear", "Mr", "Herr", "Madame", "Señor", "My name is" and "Kind regards", from who speaks in a chat or script ("Lisa: ..."), from lists of about 47,000 first names and surnames from 100 or so countries, and from the names in email addresses. A first name on its own is found when the lists are sure of it: not also an everyday word ("Will", "Grace") or a place ("Georgia").
 
 The rules added after the first release live in one file, `src/piistrip/rules.json`, which both versions read.
 
 ## How accurate it is
 
-Measured on the public test set Microsoft's Presidio project publishes (1,500 made-up English sentences with every personal detail marked):
+Measured on two public test sets. The first is the one Microsoft's Presidio project publishes (1,500 made-up English sentences with every personal detail marked):
 
-| | 0.1.0 | 0.2.0 |
-|---|---:|---:|
-| Of what piistrip took out, how much was personal | 98% | 99% |
-| Card numbers found | 79% | 100% |
-| US Social Security numbers found | 12% | 100% |
-| Email and IP addresses found | 99% | 100% |
-| IBANs found | 95% | 95% |
-| Phone numbers found | 45% | 84% |
-| Postcodes found | 0% | 49% |
-| Names found | 37% | 39% |
-| Street addresses found | 9% | 30% |
+| | 0.1.0 | 0.2.0 | 0.2.1 |
+|---|---:|---:|---:|
+| Of what piistrip took out, how much was personal | 98% | 99% | 99% |
+| Card numbers found | 79% | 100% | 100% |
+| US Social Security numbers found | 12% | 100% | 100% |
+| Email and IP addresses found | 99% | 100% | 100% |
+| IBANs found | 95% | 95% | 95% |
+| Phone numbers found | 45% | 84% | 84% |
+| Postcodes found | 0% | 49% | 51% |
+| Names found | 37% | 39% | 59% |
+| Street addresses found | 9% | 30% | 34% |
 
-Names and addresses are the weak spot, and that test set is hard on them: bare first names with no clue around them, and street shapes glued to random towns. The full table, what the numbers mean, and how to run it yourself are in [`bench/RESULTS.md`](bench/RESULTS.md).
+The second is harder and closer to real work: 1,500 made-up contracts, statements, emails and forms in seven languages (Gretel's `synthetic_pii_finance_multilingual`). There piistrip 0.2.1 finds 61% of the kinds it looks for: 74% in English, 37% to 62% in the other six languages. Emails 96%, IP addresses (v4) 97%, GPS 92%, phone numbers 86%, street addresses 59%, names 54%. Of what it took out, 82% was marked as personal; most of the rest were postcodes, tax numbers and company addresses that the set does not mark.
+
+Names and addresses are the weak spot, and languages other than English are weaker than English. The full tables, what the numbers mean, and how to run it yourself are in [`bench/RESULTS.md`](bench/RESULTS.md).
 
 ## Limits
 
 - **It does not find everything.** No tool does. A name it does not know, or an address written an unusual way, can be missed. Always read the stripped text before you send it. You are responsible for what you send.
 - **Stripped text is not anonymous.** It is pseudonymised: whoever holds the key can put the details back, so under the GDPR and POPIA it is still personal data in your hands. A rare job title or an exact salary can also point to a person.
 - **Text only.** It does not open Word, Excel or PDF files.
-- **A name with no clue around it can be missed.** "Thabo said yes" is found only if the name is on the lists. There is no AI model guessing; that is on purpose.
+- **A name with no clue around it can be missed.** "Thabo said yes" is found only if the lists are sure "Thabo" is a first name. A surname on its own, or a first name that is also a word or a place, stays. There is no AI model guessing; that is on purpose.
 - **English first.** German, French, Spanish, Italian and Dutch titles, greetings, sign-offs, street shapes and ID numbers are covered; other languages are not yet.
 
 ## What is in this repository

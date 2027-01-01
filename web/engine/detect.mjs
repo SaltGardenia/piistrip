@@ -28,7 +28,7 @@
 import { CHECKS } from './checks.mjs';
 import { nameKind, nameLikeness } from './names.mjs';
 import RULES from './rules.json' with { type: 'json' };
-/** @typedef {'name'|'address'|'postcode'|'email'|'phone'|'uk_ni'|'nhs'|'sa_id'|'id'|'iban'|'card'|'bank_account'|'sort_code'|'dob'|'passport'|'tax_ref'|'ip'|'us_ssn'|'national_id'|'licence'|'vat'|'routing'|'gps'|'mac'|'secret'} PiiType */
+/** @typedef {'name'|'address'|'postcode'|'email'|'phone'|'uk_ni'|'nhs'|'sa_id'|'id'|'iban'|'card'|'bank_account'|'sort_code'|'dob'|'passport'|'tax_ref'|'ip'|'us_ssn'|'national_id'|'licence'|'vat'|'routing'|'gps'|'mac'|'secret'|'vehicle'|'date'|'url'|'custom'} PiiType */
 /**
  * One find. `cell`: the whole of a spreadsheet or CSV cell, taken because
  * of its column's header.
@@ -260,7 +260,7 @@ function trimName(run) {
  * @returns {Finding[]}
  */
 function findNames(text) {
-	const found = [...contextNames(text), ...listedNames(text), ...emailNames(text)];
+	const found = [...contextNames(text), ...introNames(text), ...speakerNames(text), ...listedNames(text), ...emailNames(text), ...loneNames(text)];
 	found.push(...listNeighbours(text, found));
 
 	/** @type {Finding[]} */
@@ -298,6 +298,71 @@ function contextNames(text) {
 	];
 }
 
+/** @param {string} run a name with a word the lists are sure of */
+const hasSureName = (run) => nameWords(run).some((w) => sureFirst(w) || sureSurname(w));
+
+/**
+ * A name after words that introduce one. After "My name is" any capitalised
+ * words count; after weaker words ("this is", "by", "thanks") the lists
+ * must be sure of one of them, so "by Friday" stays; after "I am",
+ * two words that both look like names count too, and "I am Happy" stays.
+ *
+ * @param {string} text
+ * @returns {Array<[number, number, string]>}
+ */
+function introNames(text) {
+	const strong = new RegExp(`(?<![\\p{L}])${labelGroup(RULES.words.name_intros_strong)}[ \\t]+(${NAME_RUN})`, 'gu');
+	const self = new RegExp(`(?<![\\p{L}])${labelGroup(RULES.words.name_intros_self)}[ \\t]+(${NAME_RUN})`, 'gu');
+	const weak = new RegExp(`(?<![\\p{L}])${labelGroup(RULES.words.name_intros)}[ \\t]+(${NAME_RUN})`, 'gu');
+	const listed = (/** @type {string} */ run) => looksLikeAName(run) && hasSureName(run);
+	// After "I am", two or more words that all look like names are a full name, known to the lists or not: "I'm Abelardo Trevisano".
+	const fullName = (/** @type {string} */ run) => ((words) => words.length >= 2 && words.every((w) => !NOT_NAMES.has(w.toLowerCase()) && nameLikeness(w) >= 0.5))(nameWords(run));
+	return [
+		...tailSpans(text, strong),
+		...tailSpans(text, self).filter(([, , run]) => listed(run) || fullName(run)),
+		...tailSpans(text, weak).filter(([, , run]) => listed(run)),
+	];
+}
+
+/**
+ * Who speaks, in a script or a chat: "Lisa: Remember me?". Only a first
+ * name the lists are sure of, so "Note:" and "Subject:" stay.
+ *
+ * @param {string} text
+ * @returns {Array<[number, number, string]>}
+ */
+function speakerNames(text) {
+	return tailSpans(text, /(?:^|\n)[ \t>]*(\p{Lu}\p{Ll}+)(?=[ \t]*:[ \t]*["“']?\p{L})/gu).filter(([, , word]) => sureFirst(word));
+}
+
+const PLACES = new Set(RULES.words.places);
+// "San Francisco", "Los Angeles": the word after one of these is part of a place.
+const PLACE_START = new RegExp(`(?<![\\p{L}])(?:${RULES.words.place_starts.join('|')})[ \\t]+$`, 'u');
+const PLACE_FIRST = new RegExp(`^(?:${RULES.words.place_starts.join('|')})[ \\t]`, 'u');
+
+/**
+ * A place, not a person: the run starts with "San" or "Los", or comes
+ * straight after one.
+ *
+ * @param {string} text
+ * @param {[number, number, string]} span
+ */
+function isPlace(text, [start, , run]) {
+	return PLACE_FIRST.test(run) || PLACE_START.test(text.slice(Math.max(0, start - 8), start));
+}
+
+/**
+ * A first name on its own, with nothing around it to say so: "Remember me,
+ * Nathan?". Only one the lists are sure of: not also an everyday word
+ * ("Will", "Grace") and not also a place ("Georgia", "Florence").
+ *
+ * @param {string} text
+ * @returns {Array<[number, number, string]>}
+ */
+function loneNames(text) {
+	return spans(text, /(?<![\p{L}\p{N}'’-])\p{Lu}\p{Ll}{2,}(?![\p{L}\p{N}-])/gu).filter(([start, , word]) => sureFirst(word) && !NOT_NAMES.has(word.toLowerCase()) && !PLACES.has(word.toLowerCase()) && !isPlace(text, [start, 0, word]));
+}
+
 /**
  * Names with nothing around them to say so: a run of capitalised words the
  * lists back up, "J. Botha", "JOHN SMITH" and "Smith, John".
@@ -312,7 +377,7 @@ function listedNames(text) {
 	// Not inside a list of full names: "Sipho Dlamini, Sipho Nkosi" has "Dlamini, Sipho" in it.
 	const reversed = new RegExp(`(?<![\\p{L}\\p{N}])(?<!\\p{Lu}[\\p{Ll}'’-]*[ \\t]+)${WORD},[ \\t]+${WORD}(?![\\p{L}\\p{N}])(?![ \\t]+\\p{Lu})`, 'gu');
 	return [
-		...spans(text, runs).flatMap(withoutTitles).filter(([, , run]) => isNameRun(run)),
+		...spans(text, runs).flatMap(withoutTitles).filter((span) => isNameRun(span[2]) && !isPlace(text, span)),
 		...spans(text, initials).filter(([, , run]) => isInitialledName(run)),
 		...spans(text, capitals).filter(([, , run]) => isCapitalsName(run)),
 		...spans(text, reversed).filter(([, , run]) => isReversedName(run)),
@@ -460,7 +525,7 @@ function findAddresses(text) {
 	const fill = (/** @type {string} */ pattern) => pattern.replaceAll('{WORD}', WORD).replaceAll('{STATES}', RULES.words.us_states.join('|')).replaceAll('{UKPC}', UK_POSTCODE);
 	const tail = `(?:(?:,[ \\t]*|[ \\t]*\\n[ \\t]*)(?:(?:${UK_POSTCODE}|${RULES.address.tail_first.map(fill).join('|')}|\\d{4}|${WORD}(?:[ \\t]+${WORD}){0,3})(?=[ \\t]*(?:,|\\n|$|\\.))|(?:${RULES.address.tail_codes.map(fill).join('|')})(?![\\p{L}\\p{N}-])))*`;
 
-	const street = new RegExp(`(?:\\b(?:Unit|Flat|Apartment|Apt|Suite|Woonstel)[ \\t]+\\w+,?[ \\t]+)?\\b\\d{1,5}[A-Za-z]?(?:[ \\t]*[-–][ \\t]*\\d{1,5})?,?[ \\t]+(?:${WORD}[ \\t]+){0,4}${STREET}\\b\\.?${RULES.address.after_street}${tail}`, 'gu');
+	const street = new RegExp(`(?:\\b(?:Unit|Flat|Apartment|Apt|Suite|Woonstel)[ \\t]+\\w+,?[ \\t]+)?\\b\\d{1,5}[A-Za-z]?(?:[ \\t]*[-–][ \\t]*\\d{1,5})?,?[ \\t]+(?:${WORD}[ \\t]+){0,4}${STREET}(?![\\p{L}\\p{N}])\\.?${RULES.address.after_street}${tail}`, 'gu');
 	for (const [start, end, value] of spans(text, street)) out.push({start, end, type: 'address', value});
 
 	// Streets written the European way: "Hauptstraße 12", "12 rue de la Paix", "Calle Mayor 5".
@@ -523,7 +588,7 @@ function afterLabel(text, labels, value, type) {
  * The rules of rules.json, ready to run: a pattern, whether its last group
  * is the detail, and the check a match must pass.
  */
-const SHAPES = RULES.shapes.map((/** @type {{type: string, pattern: string, labels?: string[], group?: boolean, check?: string, weak?: boolean}} */ rule) => {
+const SHAPES = RULES.shapes.map((/** @type {{type: string, pattern: string, labels?: string[], group?: boolean, check?: string, weak?: boolean, option?: string}} */ rule) => {
 	const check = rule.check ? CHECKS[rule.check] : undefined;
 	if (rule.check && !check) throw new Error(`rules.json names a check that does not exist: ${rule.check}`);
 	return {
@@ -531,6 +596,7 @@ const SHAPES = RULES.shapes.map((/** @type {{type: string, pattern: string, labe
 		re: new RegExp(rule.pattern.replaceAll('{labels}', rule.labels ? labelGroup(rule.labels) : ''), 'gu'),
 		group: rule.group === true,
 		weak: rule.weak === true,
+		option: rule.option,
 		check,
 	};
 });
@@ -541,10 +607,12 @@ const DATE = '\\d{1,2}[/.\\-]\\d{1,2}[/.\\-]\\d{2,4}|\\d{4}-\\d{2}-\\d{2}|\\d{1,
  * Every personal detail found in `text`, without overlaps, in order.
  *
  * @param {string} text
- * @param {PiiType|null} [hint] what the whole text is, from its column header
+ * @param {PiiType|null} [hint]
+ what the whole text is, from its column header
+ * @param {{dates?: boolean, urls?: boolean}} [options] also take out every date, every web address
  * @returns {Finding[]}
  */
-export function detect(text, hint = null) {
+export function detect(text, hint = null, options = {}) {
 	/** @type {Finding[]} */
 	const all = [];
 	/** @param {RegExp} re @param {PiiType} type @param {(v: string) => boolean} [ok] */
@@ -567,7 +635,11 @@ export function detect(text, hint = null) {
 
 	add(/(?<![\w.+-])[\w.+-]+@[A-Za-z\d-]+(?:\.[A-Za-z\d-]+)*\.[A-Za-z]{2,}\b/g, 'email');
 	add(/(?<![\d])\d{6}[ ]?\d{4}[ ]?\d{3}(?!\d)/g, 'sa_id', (v) => isSaId(digitsOf(v)));
-	add(/(?<![\d])\d{3}[ -]?\d{3}[ -]?\d{4}(?!\d)/g, 'nhs', (v) => isNhsNumber(digitsOf(v)));
+	// One ten-digit number in eleven passes the NHS check by chance, so this find is weak:
+	// "account number 4578396576" stays a bank account.
+	for (const [start, end, value] of spans(text, /(?<![\d])\d{3}[ -]?\d{3}[ -]?\d{4}(?!\d)/g)) {
+		if (isNhsNumber(digitsOf(value))) all.push({start, end, type: 'nhs', value, weak: true});
+	}
 	add(/\b[A-Z]{2}\d{2}(?:[ ]?[A-Z\d]){11,30}\b/g, 'iban', (v) => isIban(v.replace(/ /g, '')));
 	add(/(?<![\d])[3-6]\d{3}(?:[ -]?\d){9,15}(?!\d)/g, 'card', (v) => {
 		const d = digitsOf(v);
@@ -581,6 +653,7 @@ export function detect(text, hint = null) {
 	add(/\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g, 'ip');
 
 	for (const shape of SHAPES) {
+		if (shape.option && !options[/** @type {'dates'|'urls'} */ (shape.option)]) continue;
 		const check = shape.check;
 		for (const [start, end, value] of (shape.group ? tailSpans : spans)(text, shape.re)) {
 			if (!check || check(value)) all.push(shape.weak ? {start, end, type: shape.type, value, weak: true} : {start, end, type: shape.type, value});

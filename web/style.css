@@ -595,3 +595,9 @@ html {
 .ps-samples-label { display: block; margin-bottom: .4rem; font-size: .9rem; font-weight: 700; }
 .ps-samples-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
 .ps-samples-note { margin: .4rem 0 0; font-size: .8rem; color: #64748b; }
+
+/* The privacy-law cards. */
+.law-card { height: 100%; }
+.info-card .law-where { margin-bottom: .75rem; font-size: .85rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--brand-secondary-text); }
+.info-card .law-gap { margin-bottom: 0; color: #64748b; }
+.info-card.law-card p { margin-bottom: .6rem; }
