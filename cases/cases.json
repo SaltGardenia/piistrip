@@ -4188,54 +4188,64 @@
   "stripped": "Charity Registration Number: 111111"
  },
  {
-  "text": "The score was 21-D-5 in the log.",
+  "text": "She lives in Ballymore, Co. Kildare.",
+  "findings": [
+   [
+    "address",
+    "Ballymore, Co. Kildare"
+   ]
+  ],
+  "stripped": "She lives in [Address 1]."
+ },
+ {
+  "text": "We moved to Clonmel, Co. Tipperary last year.",
+  "findings": [
+   [
+    "address",
+    "Clonmel, Co. Tipperary"
+   ]
+  ],
+  "stripped": "We moved to [Address 1] last year."
+ },
+ {
+  "text": "She lives in Ballymore, County Kildare.",
+  "findings": [
+   [
+    "address",
+    "Ballymore, County Kildare"
+   ]
+  ],
+  "stripped": "She lives in [Address 1]."
+ },
+ {
+  "text": "They live in Ballina, Co. Mayo F26 D8R0.",
+  "findings": [
+   [
+    "address",
+    "Ballina, Co. Mayo F26 D8R0"
+   ]
+  ],
+  "stripped": "They live in [Address 1]."
+ },
+ {
+  "text": "The county of Kildare is large.",
   "findings": [],
-  "stripped": "The score was 21-D-5 in the log."
+  "stripped": "The county of Kildare is large."
  },
  {
-  "text": "Reg: 231-D-12345 is on the car.",
-  "findings": [
-   [
-    "vehicle",
-    "231-D-12345"
-   ]
-  ],
-  "stripped": "Reg: [Vehicle 1] is on the car."
- },
- {
-  "text": "231-D-12345 was parked outside.",
-  "findings": [
-   [
-    "vehicle",
-    "231-D-12345"
-   ]
-  ],
-  "stripped": "[Vehicle 1] was parked outside."
- },
- {
-  "text": "87-D-12345 is an older plate.",
-  "findings": [
-   [
-    "vehicle",
-    "87-D-12345"
-   ]
-  ],
-  "stripped": "[Vehicle 1] is an older plate."
- },
- {
-  "text": "12-D-3 and 12-D-4 were both wrong.",
+  "text": "He lives in Dublin now.",
   "findings": [],
-  "stripped": "12-D-3 and 12-D-4 were both wrong."
+  "stripped": "He lives in Dublin now."
  },
  {
-  "text": "The plate 211-D-9 is short.",
+  "text": "Her address is Ballymore, Co. Kildare.",
   "findings": [
    [
-    "vehicle",
-    "211-D-9"
+    "address",
+    "Ballymore, Co. Kildare"
    ]
   ],
-  "stripped": "The plate [Vehicle 1] is short."
+  "stripped": "Her address is [Address 1]."
  },
  {
   "text": "Version 123.456.7890 is not out.",
@@ -4985,6 +4995,166 @@
   "stripped": "Item 120685-100A is back in stock."
  },
  {
+  "text": "He moved to Acme Holdings, Co. Director of sales.",
+  "findings": [],
+  "stripped": "He moved to Acme Holdings, Co. Director of sales."
+ },
+ {
+  "text": "She lives in New York, County Clerk said.",
+  "findings": [],
+  "stripped": "She lives in New York, County Clerk said."
+ },
+ {
+  "text": "I live in Ballymore, Co. Kildare.",
+  "findings": [
+   [
+    "address",
+    "Ballymore, Co. Kildare"
+   ]
+  ],
+  "stripped": "I live in [Address 1]."
+ },
+ {
+  "text": "They live in Ballina, Co. Mayo.",
+  "findings": [
+   [
+    "address",
+    "Ballina, Co. Mayo"
+   ]
+  ],
+  "stripped": "They live in [Address 1]."
+ },
+ {
+  "text": "She is based in Ballymore, Co. Kildare.",
+  "findings": [
+   [
+    "address",
+    "Ballymore, Co. Kildare"
+   ]
+  ],
+  "stripped": "She is based in [Address 1]."
+ },
+ {
+  "text": "My license is D1234567.",
+  "findings": [
+   [
+    "licence",
+    "D1234567"
+   ]
+  ],
+  "stripped": "My license is [Driver's license 1]."
+ },
+ {
+  "text": "License #: D1234567",
+  "findings": [],
+  "stripped": "License #: D1234567"
+ },
+ {
+  "text": "DL D1234567",
+  "findings": [],
+  "stripped": "DL D1234567"
+ },
+ {
+  "text": "License is D1234567",
+  "findings": [],
+  "stripped": "License is D1234567"
+ },
+ {
+  "text": "The dl folder holds notes.",
+  "findings": [],
+  "stripped": "The dl folder holds notes."
+ },
+ {
+  "text": "My licence is AB1234567.",
+  "findings": [
+   [
+    "licence",
+    "AB1234567"
+   ]
+  ],
+  "stripped": "My licence is [Driver's license 1]."
+ },
+ {
+  "text": "The license is MIT-2024 compatible.",
+  "findings": [],
+  "stripped": "The license is MIT-2024 compatible."
+ },
+ {
+  "text": "The software license is ABC12345 per seat.",
+  "findings": [],
+  "stripped": "The software license is ABC12345 per seat."
+ },
+ {
+  "text": "Her licence is AB1234567.",
+  "findings": [
+   [
+    "licence",
+    "AB1234567"
+   ]
+  ],
+  "stripped": "Her licence is [Driver's license 1]."
+ },
+ {
+  "text": "Driver's license is XY9876543.",
+  "findings": [
+   [
+    "licence",
+    "XY9876543"
+   ]
+  ],
+  "stripped": "Driver's license is [Driver's license 1]."
+ },
+ {
+  "text": "The score was 21-D-5 in the log.",
+  "findings": [],
+  "stripped": "The score was 21-D-5 in the log."
+ },
+ {
+  "text": "Reg: 231-D-12345 is on the car.",
+  "findings": [
+   [
+    "vehicle",
+    "231-D-12345"
+   ]
+  ],
+  "stripped": "Reg: [Vehicle 1] is on the car."
+ },
+ {
+  "text": "231-D-12345 was parked outside.",
+  "findings": [
+   [
+    "vehicle",
+    "231-D-12345"
+   ]
+  ],
+  "stripped": "[Vehicle 1] was parked outside."
+ },
+ {
+  "text": "87-D-12345 is an older plate.",
+  "findings": [
+   [
+    "vehicle",
+    "87-D-12345"
+   ]
+  ],
+  "stripped": "[Vehicle 1] is an older plate."
+ },
+ {
+  "text": "12-D-3 and 12-D-4 were both wrong.",
+  "findings": [],
+  "stripped": "12-D-3 and 12-D-4 were both wrong."
+ },
+ {
+  "text": "The plate 211-D-9 is short.",
+  "findings": [
+   [
+    "vehicle",
+    "211-D-9"
+   ]
+  ],
+  "stripped": "The plate [Vehicle 1] is short."
+ },
+ {
   "text": "Reg: 211-D-9",
   "findings": [
    [
@@ -5003,5 +5173,20 @@
    ]
   ],
   "stripped": "Her car is [Vehicle 1], a Leitrim plate."
+ },
+ {
+  "text": "The cargo bay 21-D-5 is full.",
+  "findings": [],
+  "stripped": "The cargo bay 21-D-5 is full."
+ },
+ {
+  "text": "Our regular score 12-D-3 stands.",
+  "findings": [],
+  "stripped": "Our regular score 12-D-3 stands."
+ },
+ {
+  "text": "The carpet code 21-D-5 is blue.",
+  "findings": [],
+  "stripped": "The carpet code 21-D-5 is blue."
  }
 ]
