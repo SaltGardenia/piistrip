@@ -5,7 +5,7 @@ Thank you for helping. This page says how the code is laid out, what a change ne
 ## Three promises that do not bend
 
 1. **No AI inside.** Detection is patterns, check digits and word lists. No model, however small.
-2. **Nothing leaves the machine.** No network code in either package. The website stays sealed (`connect-src 'none'`), with no analytics and no scripts from other sites.
+2. **Nothing leaves the machine.** No network code in either package. The website stays sealed: one file, `default-src 'none'` and `connect-src 'none'`, with no analytics and nothing loaded from anywhere. `npm run build` checks it (`web/scripts/check-seal.mjs`).
 3. **No dependencies.** The Python package and the npm package use nothing but their language.
 
 A change that breaks one of these will be declined, however useful.

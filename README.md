@@ -119,13 +119,21 @@ Leave out the file to read from standard input, and `-o` to write to standard ou
 
 [piistrip.com](https://piistrip.com) is one page: paste text, check what was found, copy the stripped text; later, paste the answer and get the details back.
 
-The page is **sealed**: it carries `Content-Security-Policy: connect-src 'none'`, so your browser refuses any request the page tries to make. You do not have to take anyone's word for it. Open the developer tools, go to the Network tab, and strip some text: nothing goes out. Or load the page, switch off your internet, and use it.
+The page is **sealed**. It is one file with nothing left to load, and it carries `Content-Security-Policy: default-src 'none'; connect-src 'none'`, so your browser refuses any request the page tries to make and any file it tries to load, from its own site too. [How the seal works](docs/how-the-seal-works.md) explains it, with its limits. You do not have to take anyone's word for it. Open the developer tools, go to the Network tab, and strip some text: nothing goes out. Or load the page, switch off your internet, and use it.
 
 It also shows the measured accuracy, the laws it is built for, and made-up examples for the USA, a developer log, Europe, Ireland, South Africa, Switzerland and the UK.
 
 ### With Claude
 
-`skill/piistrip/` is a skill for Claude Code and the Claude desktop app. It tells Claude to strip a file before reading it, work on the stripped copy, and put the details back at the end without looking. Copy that folder into your skills folder and install the package.
+The repo is also a Claude Code plugin. In Claude Code, one line installs the skill:
+
+```
+/plugin install piistrip --marketplace automize-co-za/piistrip
+```
+
+Then install the package (`pip install piistrip`), which the skill runs. In the Claude desktop or web app, zip the `skills/piistrip/` folder and upload it under Customize, Skills.
+
+The skill tells Claude to strip a file before reading it, work on the stripped copy, and put the details back at the end without looking.
 
 It covers files on your machine. Anything you type or paste into the chat itself is seen as typed.
 
@@ -224,7 +232,8 @@ Names and addresses are the weak spot, and languages other than English are weak
 | `src/piistrip/rules.json` | Every rule, written once: both versions read it |
 | `cases/` | Shared test cases and check values: both versions must give these answers, so they cannot drift apart |
 | `bench/` | The accuracy measure and its results |
-| `skill/piistrip/` | The Claude skill |
+| `skills/piistrip/` | The Claude skill |
+| `.claude-plugin/` | What makes the repo installable as a Claude Code plugin |
 
 The website cannot run Python, and a server would mean your text is sent somewhere, so the code that runs the rules exists in both languages. The rules themselves are one file, and `cases/` is what keeps the two versions the same.
 

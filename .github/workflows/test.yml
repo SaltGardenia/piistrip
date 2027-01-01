@@ -73,6 +73,4 @@ jobs:
           git diff --exit-code -- ../cases
       - run: npm run build
       - name: The built page is sealed
-        run: |
-          grep -q "connect-src 'none'" dist/_headers
-          grep -q "connect-src 'none'" dist/index.html
+        run: node scripts/check-seal.mjs

@@ -2,6 +2,11 @@
 
 The newest release is first. Dates are year-month-day.
 
+## Not released yet
+
+- The website's seal is tighter. The page is now one file, and its rule lets it load nothing at all (`default-src 'none'`), not even a picture or a style sheet from its own site. Before, it could still ask its own site for those. The page's self-test also tries to show a picture, and the build fails if the page is not sealed.
+- The repo is a Claude Code plugin: `/plugin install piistrip --marketplace automize-co-za/piistrip`. The skill moved from `skill/` to `skills/`.
+
 ## 0.3.1 (2027-01-01)
 
 - The label for a driver's license is now `[Driver's license 1]`; it was `[Driving licence 1]`. A key made before still puts its old labels back.

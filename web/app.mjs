@@ -16,10 +16,11 @@
  *	trip (strip, send, paste the answer back, restore) needs no file. It can
  *	also be downloaded and loaded again later. It is never stored by the page.
  *
- *	Nothing is sent: the built page has `connect-src 'none'` in its
- *	Content-Security-Policy (vite.config.mjs), so the browser itself refuses
- *	any request this page's scripts try to make. sealStatus() checks that and
- *	says so on the page. The work is in ./engine/.
+ *	Nothing is sent: the built page is one file whose Content-Security-Policy
+ *	(vite.config.mjs) has `default-src 'none'` and `connect-src 'none'`, so
+ *	the browser itself refuses any request this page's scripts try to make
+ *	and any file it tries to load, from its own host too. sealStatus() checks
+ *	that and says so on the page. The work is in ./engine/.
  *
  */
 
@@ -54,19 +55,38 @@ function el(doc, tag, attrs = {}, children = []) {
 }
 
 /**
- * Whether this page can send anything. It tries to fetch a blob it made
- * itself: if even that is refused, the sealed policy is in force.
- * Nothing leaves the browser either way: the blob is made here.
+ * Whether this page can send or load anything. It tries two things with
+ * blobs it made itself: to fetch one, and to show one as a picture. If
+ * the browser refuses both, the sealed policy is in force. Nothing leaves
+ * the browser either way: the blobs are made here.
  *
  * @returns {Promise<boolean>}
  */
 export async function sealStatus() {
-	const url = URL.createObjectURL(new Blob(['sealed?']));
+	const fetched = await tryBlob('sealed?', 'text/plain', (url) => fetch(url));
+	const shown = await tryBlob('<svg xmlns="http://www.w3.org/2000/svg"/>', 'image/svg+xml', (url) => new Promise((resolve, reject) => {
+		const picture = new Image();
+		picture.onload = resolve;
+		picture.onerror = reject;
+		picture.src = url;
+	}));
+	return !fetched && !shown;
+}
+
+/**
+ * Whether the browser let the page use a blob it made.
+ *
+ * @param {string} content
+ * @param {string} type
+ * @param {(url: string) => Promise<unknown>} use
+ */
+async function tryBlob(content, type, use) {
+	const url = URL.createObjectURL(new Blob([content], {type}));
 	try {
-		await fetch(url);
-		return false;
-	} catch {
+		await use(url);
 		return true;
+	} catch {
+		return false;
 	} finally {
 		URL.revokeObjectURL(url);
 	}
