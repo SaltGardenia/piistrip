@@ -21,7 +21,8 @@ It finds most details, not all of them. Read the result before sending it.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Iterable, Optional
+from typing import Optional
+from collections.abc import Iterable
 
 from .detect import LABELS, Finding, detect, header_type
 from .pseudonymise import (
@@ -134,7 +135,7 @@ def strip(text: str, entities: list[Entity], key: Optional[Key] = None) -> Strip
     return Stripped(text=replace_all(text, matchers), key=new_key, entities=entities, counts=count_labels([text], matchers))
 
 
-def strip_text(
+def strip_text(  # noqa: PLR0913 - the text, an earlier key, and the four options of find()
     text: str,
     key: Optional[Key] = None,
     *,

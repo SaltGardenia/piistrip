@@ -137,7 +137,7 @@ It covers files on your machine. Anything you type or paste into the chat itself
 
 Names are found from words such as "Dear", "Mr", "Herr", "Madame", "Señor", "My name is" and "Kind regards", from who speaks in a chat or script ("Lisa: ..."), from lists of about 47,000 first names and surnames from 100 or so countries, and from the names in email addresses. A first name on its own is found when the lists are sure of it: not also an everyday word ("Will", "Grace") or a place ("Georgia").
 
-The rules added after the first release live in one file, `src/piistrip/rules.json`, which both versions read.
+Every rule lives in one file, `src/piistrip/rules.json`, which both versions read.
 
 ## How accurate it is
 
@@ -174,28 +174,39 @@ Names and addresses are the weak spot, and languages other than English are weak
 | `src/piistrip/` | The Python package |
 | `tests/` | Its tests |
 | `web/` | The website, and the same rules written for the browser (`web/engine/`) |
-| `cases/cases.json` | Shared test cases: both versions must give these answers, so they cannot drift apart |
+| `src/piistrip/rules.json` | Every rule, written once: both versions read it |
+| `cases/` | Shared test cases and check values: both versions must give these answers, so they cannot drift apart |
 | `bench/` | The accuracy measure and its results |
 | `skill/piistrip/` | The Claude skill |
 
-The website cannot run Python, and a server would mean your text is sent somewhere, so the browser has its own copy of the rules. `cases/cases.json` is what keeps the two the same.
+The website cannot run Python, and a server would mean your text is sent somewhere, so the code that runs the rules exists in both languages. The rules themselves are one file, and `cases/` is what keeps the two versions the same.
 
 ## Work on it
 
 ```
-python -m venv .venv && .venv/bin/pip install -e ".[test]"
-.venv/bin/pytest                      # Python tests, shared cases included
+python -m venv .venv && .venv/bin/pip install -e ".[test,check]"
+.venv/bin/pytest --cov                # Python tests, shared cases included
+.venv/bin/ruff check src tests bench  # style and mistakes
+.venv/bin/mypy                        # types
 
 cd web && npm install
 npm test                              # browser tests, shared cases included
+npm run lint && npm run types         # style, mistakes and types
 npm run build && npm run preview      # the sealed website, at http://localhost:4173
 ```
 
 `npm run dev` is not sealed, so the page refuses to run there. Use `build` and `preview`.
 
-A new pattern usually needs only a line in `src/piistrip/rules.json`, which both versions read; a new check goes into `checks.py` and `web/engine/checks.mjs`. Then run `node scripts/update-cases.mjs` in `web/` and read what changed in `cases/cases.json`.
+**Every rule is written once**, in `src/piistrip/rules.json`: the patterns, the word lists, the labels and the order of who wins. Both versions read it. To change what is found, edit that file, run `node scripts/update-cases.mjs` in `web/`, and read what changed in `cases/cases.json`.
 
-A change to the older rules goes into both versions. Make it in `web/engine/`, run `node scripts/update-cases.mjs` in `web/`, read what changed in `cases/cases.json`, then make the same change in `src/piistrip/` until the Python tests pass.
+Two things are written in both languages, and a shared file holds each pair to the same answers:
+
+| Written twice | Held together by |
+|---|---|
+| The code that runs the rules (`src/piistrip/` and `web/engine/`, file for file) | `cases/cases.json`: text in, finds and stripped text out |
+| The number checks (`checks.py` and `checks.mjs`) | `cases/checks.json`: values each check takes and refuses |
+
+A new check goes into both check files, with a case that uses it; then run `node scripts/update-checks.mjs` in `web/`. [CONTRIBUTING.md](CONTRIBUTING.md) has the rest.
 
 ## Report a problem
 

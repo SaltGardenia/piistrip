@@ -59,8 +59,8 @@ export async function find(text, options = {}) {
 	const never = new Set((options.never ?? []).map((term) => term.trim().toLowerCase()).filter(Boolean));
 	const entities = entitiesFrom(detect(text, null, options)).filter((e) => !e.values.some((v) => never.has(v.toLowerCase())));
 	for (const term of options.always ?? []) {
-		const written = spellings(text, term.trim());
-		const listed = written.length ? manualEntity('custom', written[0]) : null;
+		const [written] = spellings(text, term.trim());
+		const listed = written === undefined ? null : manualEntity('custom', written);
 		if (listed && !entities.some((e) => e.id === listed.id || e.values.some((v) => v.toLowerCase() === listed.key))) entities.push(listed);
 	}
 	return entities;

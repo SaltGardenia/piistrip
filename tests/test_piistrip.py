@@ -5,6 +5,7 @@ import pytest
 
 from piistrip import find, header_type, manual_entity, parse_key, restore_text, strip, strip_text
 from piistrip.__main__ import main
+from piistrip.checks import CHECKS
 from piistrip.detect import is_iban, is_nhs_number, is_sa_id, is_uk_ni, luhn
 from piistrip.names import name_kind, name_likeness
 from piistrip.pseudonymise import key_of
@@ -141,7 +142,6 @@ def test_a_secret_is_only_the_same_secret_when_every_letter_matches():
 
 @pytest.mark.parametrize("name,good,bad", [
     ("us_ssn", "536-22-8726", "666-22-8726"),
-    ("us_aba", "021000021", "021000022"),
     ("us_ein", "12-3456789", "19-3456789"),
     ("gps", "-33.9249, 18.4241", "91.9249, 18.4241"),
     ("gps", "51.5° N, 0.12° W", "1.250, 2.500"),
@@ -159,7 +159,5 @@ def test_a_secret_is_only_the_same_secret_when_every_letter_matches():
     ("nl_bsn", "111222333", "111222334"),
 ])
 def test_each_check_accepts_the_real_thing_and_rejects_one_off(name, good, bad):
-    from piistrip.checks import CHECKS
-
     assert CHECKS[name](good) is True
     assert CHECKS[name](bad) is False

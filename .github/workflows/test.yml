@@ -1,7 +1,11 @@
 # Runs the tests on every pull request and on every push to main.
 #
 # Both versions are tested: the Python package and the browser version. Each
-# must give the answers in cases/cases.json, so they cannot drift apart.
+# must give the answers in cases/cases.json and cases/checks.json, so they
+# cannot drift apart. Each is also checked for style, mistakes and types, and
+# fails when its tests run less of the code than the floor allows.
+#
+# Actions are pinned to an exact commit; Dependabot proposes the updates.
 name: Tests
 
 on:
@@ -22,19 +26,25 @@ jobs:
     # 24.04, not latest: newer runners no longer offer Python 3.9.
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           # The oldest Python the package says it supports, and a current one.
           python-version: |
             3.9
             3.13
-      - name: Test on both
+      - name: Tests on the oldest Python
         run: |
-          for py in python3.9 python3.13; do
-            $py -m pip install -e ".[test]"
-            $py -m pytest -q
-          done
+          python3.9 -m pip install -e ".[test]"
+          python3.9 -m pytest -q
+      - name: Tests on a current Python, with the share of the code they run (fails under the floor in pyproject.toml)
+        run: |
+          python3.13 -m pip install -e ".[test,check]"
+          python3.13 -m pytest -q --cov
+      - name: Style and mistakes
+        run: python3.13 -m ruff check src tests bench
+      - name: Types
+        run: python3.13 -m mypy
 
   web:
     name: Browser version and website
@@ -43,14 +53,24 @@ jobs:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
-      - run: npm test
+      - name: Style and mistakes
+        run: npm run lint
+      - name: Types
+        run: npm run types
+      - name: Tests, with the share of the rules they run (fails under the floor in vite.config.mjs)
+        run: npm run coverage
+      - name: The shared cases and check values are the ones the rules give
+        run: |
+          node scripts/update-cases.mjs
+          node scripts/update-checks.mjs
+          git diff --exit-code -- ../cases
       - run: npm run build
       - name: The built page is sealed
         run: |

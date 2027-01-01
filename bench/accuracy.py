@@ -14,7 +14,11 @@ Neither set is kept in this repository. Fetch them, then run this script:
    (gretelai/synthetic_pii_finance_multilingual, Apache 2.0 licence). The
    first 1,500 documents of its test split, 100 to a page:
 
-       mkdir gretel && for i in $(seq 0 14); do curl -s "https://datasets-server.huggingface.co/rows?dataset=gretelai%2Fsynthetic_pii_finance_multilingual&config=default&split=test&offset=$((i*100))&length=100" -o gretel/page-$(printf %02d $i).json; done
+       mkdir gretel
+       URL="https://datasets-server.huggingface.co/rows?dataset=gretelai%2Fsynthetic_pii_finance_multilingual"
+       for i in $(seq 0 14); do
+         curl -s "$URL&config=default&split=test&offset=$((i*100))&length=100" -o gretel/page-$(printf %02d $i).json
+       done
 
        python bench/accuracy.py synth_dataset_v2.json gretel > bench/RESULTS.md
 
@@ -40,8 +44,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-import piistrip  # noqa: E402
-from piistrip.detect import detect  # noqa: E402
+import piistrip
+from piistrip.detect import detect
 
 Sample = tuple[str, list[tuple[int, int, str]], str]  # the text, its marked details, its language
 
@@ -150,7 +154,8 @@ def report(test: TestSet) -> None:
     print("| Kind | Marked in the test set | Found | Share found |\n|---|---:|---:|---:|")
     print("\n".join(rows(test.looked_for)))
     print(f"| **All of these** | **{looked}** | **{looked_found}** | **{100 * looked_found / looked:.0f}%** |\n")
-    print(f"Of the {finds_total:,} details piistrip took out, {finds_right:,} ({100 * finds_right / finds_total:.0f}%) were marked as personal in the test set.\n")
+    share = 100 * finds_right / finds_total
+    print(f"Of the {finds_total:,} details piistrip took out, {finds_right:,} ({share:.0f}%) were marked as personal in the test set.\n")
     if test.note:
         print(test.note + "\n")
     if len(by_language) > 1:

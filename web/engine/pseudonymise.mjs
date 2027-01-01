@@ -20,11 +20,11 @@
  *
  */
 
-import { LABELS } from './detect.mjs';
+import { LABELS } from './base.mjs';
 import RULES from './rules.json' with { type: 'json' };
 
-/** @typedef {import('./detect.mjs').PiiType} PiiType */
-/** @typedef {import('./detect.mjs').Finding} Finding */
+/** @typedef {import('./base.mjs').PiiType} PiiType */
+/** @typedef {import('./base.mjs').Finding} Finding */
 
 /**
  * One detail found: a person's name, an address, an ID number. `values` are
@@ -51,37 +51,45 @@ const CASELESS = new Set(['name', 'address', 'email', 'postcode', 'uk_ni', 'iban
  */
 export function keyOf(type, value) {
 	const v = value.trim();
-	switch (type) {
-		case 'phone': {
-			let d = v.replace(/\D/g, '');
-			if (d.startsWith('44') && d.length === 12) d = '0' + d.slice(2);
-			if (d.startsWith('27') && d.length === 11) d = '0' + d.slice(2);
-			return d;
-		}
-		case 'name': {
-			// "Dlamini, Sipho" is "Sipho Dlamini".
-			const [last, first, ...rest] = v.split(',');
-			const ordered = first?.trim() && !rest.length ? first + ' ' + last : v;
-			return ordered.toLowerCase().replace(/[.,]/g, ' ').replace(/\s+/g, ' ').trim();
-		}
-		case 'address':
-			return v.toLowerCase().replace(/[.,]/g, ' ').replace(/\s+/g, ' ').trim();
-		case 'email':
-			return v.toLowerCase();
-		case 'dob':
-		case 'date':
-		case 'gps':
-			return v.replace(/\s+/g, ' ');
-		case 'custom':
-			return v.toLowerCase().replace(/\s+/g, ' ');
-		case 'url':
-		case 'secret':
-			// Every character counts, and so does its case.
-			return v;
-		default:
-			return v.toUpperCase().replace(/[\s-]/g, '');
-	}
+	const compare = KEY_OF[type];
+	return compare ? compare(v) : v.toUpperCase().replace(/[\s-]/g, '');
 }
+
+/** @param {string} v lower case, with dots, commas and runs of spaces as one space */
+const looseKey = (v) => v.toLowerCase().replace(/[.,]/g, ' ').replace(/\s+/g, ' ').trim();
+/** @param {string} v */
+const oneSpace = (v) => v.replace(/\s+/g, ' ');
+/** @param {string} v every character counts, and so does its case */
+const asWritten = (v) => v;
+
+/**
+ * How each kind of detail is compared. A kind not here is compared in upper
+ * case without spaces or dashes.
+ *
+ * @type {Partial<Record<PiiType, (v: string) => string>>}
+ */
+const KEY_OF = {
+	// A phone number is its digits, with +44 / +27 read as the leading 0.
+	phone: (v) => {
+		let d = v.replace(/\D/g, '');
+		if (d.startsWith('44') && d.length === 12) d = '0' + d.slice(2);
+		if (d.startsWith('27') && d.length === 11) d = '0' + d.slice(2);
+		return d;
+	},
+	// "Dlamini, Sipho" is "Sipho Dlamini".
+	name: (v) => {
+		const [last, first, ...rest] = v.split(',');
+		return looseKey(first?.trim() && !rest.length ? first + ' ' + last : v);
+	},
+	address: looseKey,
+	email: (v) => v.toLowerCase(),
+	dob: oneSpace,
+	date: oneSpace,
+	gps: oneSpace,
+	custom: (v) => oneSpace(v.toLowerCase()),
+	secret: asWritten,
+	url: asWritten,
+};
 
 /**
  * The details in a set of finds, most found first.
@@ -157,19 +165,16 @@ export function manualEntity(type, value) {
  * @returns {Map<string, string>} word (lower case) => entity id
  */
 export function nameParts(entities) {
+	/** @param {string} value the words of a name of two or more words, lower case, without initials */
+	const partsOf = (value) => {
+		const words = value.split(/\s+/).filter((w) => w.replace(/\./g, '').length > 2 && /^\p{Lu}/u.test(w));
+		return words.length < 2 ? [] : words.map((w) => w.toLowerCase());
+	};
 	/** @type {Map<string, Set<string>>} */
 	const owners = new Map();
 	for (const e of entities) {
 		if (e.type !== 'name' || !e.accepted) continue;
-		for (const value of e.values) {
-			const words = value.split(/\s+/).filter((w) => w.replace(/\./g, '').length > 2 && /^\p{Lu}/u.test(w));
-			if (words.length < 2) continue;
-			for (const w of words) {
-				const k = w.toLowerCase();
-				if (!owners.has(k)) owners.set(k, new Set());
-				owners.get(k)?.add(e.id);
-			}
-		}
+		for (const w of e.values.flatMap(partsOf)) owners.set(w, (owners.get(w) ?? new Set()).add(e.id));
 	}
 	/** @type {Map<string, string>} */
 	const out = new Map();
@@ -178,6 +183,23 @@ export function nameParts(entities) {
 		if (only !== undefined && ids.size === 1) out.set(word, only);
 	}
 	return out;
+}
+
+/**
+ * The highest number each kind of detail has in a key: 2 for names when it
+ * holds [Name 1] and [Name 2].
+ *
+ * @param {KeyEntry[]} entries
+ * @returns {Map<string, number>}
+ */
+function highestNumbers(entries) {
+	/** @type {Map<string, number>} */
+	const next = new Map();
+	for (const e of entries) {
+		const n = Number(e.label.match(/ (\d+)\]$/)?.[1] ?? 0);
+		next.set(e.type, Math.max(next.get(e.type) ?? 0, n));
+	}
+	return next;
 }
 
 /**
@@ -191,33 +213,31 @@ export function nameParts(entities) {
  */
 export function assignLabels(entities, key = null) {
 	/** @type {KeyEntry[]} */
-	const entries = key ? key.entries.map((e) => ({...e, values: [...e.values]})) : [];
+	const entries = (key?.entries ?? []).map((e) => ({...e, values: [...e.values]}));
 	/** @type {Map<string, KeyEntry>} */
 	const byId = new Map(entries.map((e) => [e.type + ':' + e.key, e]));
-	/** @type {Map<string, number>} */
-	const next = new Map();
-	for (const e of entries) {
-		const n = Number(e.label.match(/ (\d+)\]$/)?.[1] ?? 0);
-		next.set(e.type, Math.max(next.get(e.type) ?? 0, n));
-	}
+	const next = highestNumbers(entries);
+
+	/** @param {Entity} e a detail the key does not have yet: it gets the next number of its kind */
+	const added = (e) => {
+		const n = (next.get(e.type) ?? 0) + 1;
+		next.set(e.type, n);
+		/** @type {KeyEntry} */
+		const entry = {label: `[${LABELS[e.type]} ${n}]`, type: e.type, key: e.key, values: []};
+		byId.set(e.id, entry);
+		entries.push(entry);
+		return entry;
+	};
 
 	/** @type {Map<string, string>} */
 	const labels = new Map();
-	for (const e of entities) {
-		if (!e.accepted) continue;
-		let entry = byId.get(e.id);
-		if (!entry) {
-			const n = (next.get(e.type) ?? 0) + 1;
-			next.set(e.type, n);
-			entry = {label: `[${LABELS[e.type]} ${n}]`, type: e.type, key: e.key, values: []};
-			byId.set(e.id, entry);
-			entries.push(entry);
-		}
+	for (const e of entities.filter((each) => each.accepted)) {
+		const entry = byId.get(e.id) ?? added(e);
 		for (const v of e.values) if (!entry.values.includes(v)) entry.values.push(v);
 		labels.set(e.id, entry.label);
 	}
 
-	return {labels, key: {kind: KEY_KIND, version: 1, created: key?.created ?? new Date().toISOString(), entries}};
+	return {labels, key: {kind: KEY_KIND, version: 1, created: key ? key.created : new Date().toISOString(), entries}};
 }
 
 /** @param {string} s */
@@ -344,25 +364,30 @@ export function countLabels(texts, matchers) {
  */
 export function parseKey(json) {
 	/** @type {unknown} */
-	let data = null;
+	let data;
 	try {
 		data = JSON.parse(json);
 	} catch {
 		data = null;
 	}
-	if (!data || typeof data !== 'object' || /** @type {{kind?: unknown}} */ (data).kind !== KEY_KIND || !Array.isArray(/** @type {{entries?: unknown}} */ (data).entries)) {
-		throw new Error('That is not a key file made by piistrip.');
-	}
-	const raw = /** @type {{created?: unknown, entries: unknown[]}} */ (data);
-	/** @type {KeyEntry[]} */
-	const entries = [];
-	for (const e of raw.entries) {
-		if (!e || typeof e !== 'object') continue;
-		const {label, type, key, values} = /** @type {Record<string, unknown>} */ (e);
-		if (typeof label !== 'string' || typeof type !== 'string' || !(type in LABELS) || typeof key !== 'string' || !Array.isArray(values)) continue;
-		entries.push({label, type: /** @type {PiiType} */ (type), key, values: values.filter((v) => typeof v === 'string')});
-	}
+	const raw = /** @type {{kind?: unknown, created?: unknown, entries?: unknown}|null} */ (data && typeof data === 'object' ? data : null);
+	if (raw?.kind !== KEY_KIND || !Array.isArray(raw.entries)) throw new Error('That is not a key file made by piistrip.');
+	const entries = raw.entries.map(keyEntry).filter((e) => e !== null);
 	return {kind: KEY_KIND, version: 1, created: typeof raw.created === 'string' ? raw.created : new Date().toISOString(), entries};
+}
+
+/**
+ * One entry of a key file, or null when it is not one this version can read.
+ *
+ * @param {unknown} e
+ * @returns {KeyEntry|null}
+ */
+function keyEntry(e) {
+	if (!e || typeof e !== 'object') return null;
+	const {label, type, key, values} = /** @type {Record<string, unknown>} */ (e);
+	if (typeof label !== 'string' || typeof type !== 'string' || !(type in LABELS)) return null;
+	if (typeof key !== 'string' || !Array.isArray(values)) return null;
+	return {label, type: /** @type {PiiType} */ (type), key, values: values.filter((v) => typeof v === 'string')};
 }
 
 /**

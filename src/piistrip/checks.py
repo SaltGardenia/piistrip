@@ -23,16 +23,61 @@ def _digits(s: str) -> str:
     return _NOT_DIGIT.sub("", s)
 
 
-def _luhn(d: str) -> bool:
+def luhn(digits: str) -> bool:
+    """The Luhn check, on a string of digits (card numbers, SA ID numbers)."""
     total = 0
-    for i, ch in enumerate(reversed(d)):
-        n = int(ch)
+    for i, ch in enumerate(reversed(digits)):
+        d = int(ch)
         if i % 2 == 1:
-            n *= 2
-            if n > 9:
-                n -= 9
-        total += n
-    return len(d) > 0 and total % 10 == 0
+            d *= 2
+            if d > 9:
+                d -= 9
+        total += d
+    return len(digits) > 0 and total % 10 == 0
+
+
+def is_sa_id(digits: str) -> bool:
+    """A South African ID number: YYMMDD, four digits, citizenship 0-2, a digit, a Luhn check digit."""
+    if not re.fullmatch(r"[0-9]{13}", digits):
+        return False
+    month = int(digits[2:4])
+    day = int(digits[4:6])
+    if month < 1 or month > 12 or day < 1 or day > 31:
+        return False
+    if digits[10] not in "012":
+        return False
+    return luhn(digits)
+
+
+def is_nhs_number(digits: str) -> bool:
+    """An NHS number: ten digits starting 4, 6 or 7, with a modulus-11 check."""
+    if not re.fullmatch(r"[467][0-9]{9}", digits):
+        return False
+    total = sum(int(digits[i]) * (10 - i) for i in range(9))
+    check = 11 - (total % 11)
+    if check == 10:
+        return False
+    return (0 if check == 11 else check) == int(digits[9])
+
+
+def is_iban(iban: str) -> bool:
+    """An IBAN, without spaces and in upper case: mod-97 of the rearranged number is 1."""
+    if not re.fullmatch(r"[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}", iban):
+        return False
+    moved = iban[4:] + iban[:4]
+    rest = 0
+    for ch in moved:
+        n = str(ord(ch) - 55) if ch >= "A" else ch
+        for d in n:
+            rest = (rest * 10 + int(d)) % 97
+    return rest == 1
+
+
+def is_uk_ni(ni: str) -> bool:
+    """A UK National Insurance number, without spaces and in upper case."""
+    if not re.fullmatch(r"[A-CEGHJ-PR-TW-Z][A-CEGHJ-NPR-TW-Z][0-9]{6}[A-D]", ni):
+        return False
+    return ni[:2] not in ("BG", "GB", "KN", "NK", "NT", "TN", "ZZ")
 
 
 def _weighted(d: str, weights: list[int]) -> int:
@@ -64,7 +109,7 @@ def _phone_loose(v: str) -> bool:
 
 def _luhn_card(v: str) -> bool:
     d = _digits(v)
-    return 12 <= len(d) <= 19 and _luhn(d)
+    return 12 <= len(d) <= 19 and luhn(d)
 
 
 def _us_ssn(v: str) -> bool:
@@ -73,21 +118,11 @@ def _us_ssn(v: str) -> bool:
     if len(d) != 9:
         return False
     area = int(d[:3])
-    return area != 0 and area != 666 and area < 900 and d[3:5] != "00" and d[5:] != "0000"
+    return area not in (0, 666) and area < 900 and d[3:5] != "00" and d[5:] != "0000"
 
 
 def _us_ein(v: str) -> bool:
     return v[:2] in _EIN_PREFIXES
-
-
-def _us_aba(v: str) -> bool:
-    d = _digits(v)
-    if len(d) != 9:
-        return False
-    bank = int(d[:2])
-    if not (bank <= 12 or 21 <= bank <= 32 or 61 <= bank <= 72 or bank == 80):
-        return False
-    return _weighted(d, [3, 7, 1, 3, 7, 1, 3, 7, 1]) % 10 == 0
 
 
 def _gps(v: str) -> bool:
@@ -174,7 +209,7 @@ def _se_dk(v: str) -> bool:
     # Sweden: YYMMDD-NNNN with a Luhn check. Denmark: DDMMYY-NNNN, a real date.
     d = _digits(v)[-10:]
     a, b, c = int(d[0:2]), int(d[2:4]), int(d[4:6])
-    swedish = 1 <= b <= 12 and (1 <= c <= 31 or 61 <= c <= 91) and _luhn(d)
+    swedish = 1 <= b <= 12 and (1 <= c <= 31 or 61 <= c <= 91) and luhn(d)
     danish = len(_digits(v)) == 10 and "-" in v and 1 <= a <= 31 and 1 <= b <= 12
     return swedish or danish
 
@@ -197,7 +232,7 @@ def _be_nn(v: str) -> bool:
 def _ca_sin(v: str) -> bool:
     # Canada's social insurance number: nine digits with a Luhn check; none starts with 0 or 8.
     d = _digits(v)
-    return len(d) == 9 and d[0] not in "08" and _luhn(d)
+    return len(d) == 9 and d[0] not in "08" and luhn(d)
 
 
 def _au_tfn(v: str) -> bool:
@@ -244,14 +279,30 @@ def _nl_bsn(v: str) -> bool:
     return len(d) == 9 and int(d) > 0 and (_weighted(d, [9, 8, 7, 6, 5, 4, 3, 2]) - int(d[8])) % 11 == 0
 
 
+def _card(v: str) -> bool:
+    # A card: 13 to 19 digits that pass Luhn, and not a South African ID (which passes it too).
+    d = _digits(v)
+    return 13 <= len(d) <= 19 and luhn(d) and not is_sa_id(d)
+
+
+def _phone_lead(v: str) -> bool:
+    # A phone number written in full: it starts with +, 0 or (0, and has 9 to 15 digits.
+    return v.startswith(("+", "0", "(0")) and 9 <= len(_digits(v)) <= 15
+
+
 CHECKS: dict[str, Callable[[str], bool]] = {
+    "sa_id": lambda v: is_sa_id(_digits(v)),
+    "nhs": lambda v: is_nhs_number(_digits(v)),
+    "iban": lambda v: is_iban(v.replace(" ", "")),
+    "card": _card,
+    "uk_ni": lambda v: is_uk_ni(v.replace(" ", "").upper()),
+    "phone_lead": _phone_lead,
     "has_digit": _has_digit,
     "phone_digits": _phone_digits,
     "phone_loose": _phone_loose,
     "luhn": _luhn_card,
     "us_ssn": _us_ssn,
     "us_ein": _us_ein,
-    "us_aba": _us_aba,
     "gps": _gps,
     "secretish": _secretish,
     "ipv6": _ipv6,

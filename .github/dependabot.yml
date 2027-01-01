@@ -1,0 +1,23 @@
+# Proposes updates once a week: the pinned GitHub actions, and the tools the
+# website and the checks are built with. The Python package and the npm
+# package have no dependencies of their own.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: weekly
+    groups:
+      website-tools:
+        patterns: ["*"]
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly

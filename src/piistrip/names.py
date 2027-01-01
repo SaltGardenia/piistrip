@@ -34,7 +34,7 @@ class _Lists:
     first: frozenset[str]
     surnames: frozenset[str]
     ambiguous: frozenset[str]
-    weights: array
+    weights: array[int]
     scale: float
     bias: float
     buckets: int

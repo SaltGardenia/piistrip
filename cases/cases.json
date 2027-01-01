@@ -3341,5 +3341,30 @@
   "text": "Flights from Denver to Houston and on to India.",
   "findings": [],
   "stripped": "Flights from Denver to Houston and on to India."
+ },
+ {
+  "text": "Driver's license: PENDING",
+  "findings": [],
+  "stripped": "Driver's license: PENDING"
+ },
+ {
+  "text": "The offset is +1 23 45 from base.",
+  "findings": [],
+  "stripped": "The offset is +1 23 45 from base."
+ },
+ {
+  "text": "Phone number: 12-34-56-7",
+  "findings": [
+   [
+    "phone",
+    "12-34-56-7"
+   ]
+  ],
+  "stripped": "Phone number: [Phone 1]"
+ },
+ {
+  "text": "Phone number: 12-34-56",
+  "findings": [],
+  "stripped": "Phone number: 12-34-56"
  }
 ]

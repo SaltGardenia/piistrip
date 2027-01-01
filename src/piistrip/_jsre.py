@@ -17,7 +17,7 @@ from __future__ import annotations
 import re
 import sys
 import unicodedata
-from functools import lru_cache
+from functools import cache
 
 # What JavaScript's \s matches.
 WS = "\t\n\x0b\x0c\r \xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff"
@@ -29,7 +29,7 @@ _WS_START = re.compile(f"^[{WS}]+")
 _WS_END = re.compile(f"[{WS}]+$")
 
 
-@lru_cache(maxsize=None)
+@cache
 def _categories() -> dict[str, str]:
     """The ranges of every letter and number, by the start of its category."""
     wanted = ("Lu", "Ll", "L", "N")
@@ -54,6 +54,25 @@ def _categories() -> dict[str, str]:
     }
 
 
+def _escape(pattern: str, i: int, in_class: bool) -> tuple[str, int]:
+    """What the escape at `i` (a backslash and what follows) becomes, and where the pattern goes on."""
+    nxt = pattern[i + 1]
+    if nxt == "p":
+        end = pattern.index("}", i)
+        ranges = _categories()[pattern[i + 3 : end]]
+        return (ranges if in_class else f"[{ranges}]"), end + 1
+    if nxt in "dws":
+        inner = {"d": "0-9", "w": _WORD, "s": WS}[nxt]
+        return (inner if in_class else f"[{inner}]"), i + 2
+    if nxt in "DS":
+        if in_class:
+            raise ValueError(f"\\{nxt} inside a class is not supported: {pattern!r}")
+        return ("[^0-9]" if nxt == "D" else f"[^{WS}]"), i + 2
+    if nxt == "b" and not in_class:
+        return _BOUNDARY, i + 2
+    return "\\" + nxt, i + 2
+
+
 def _translate(pattern: str) -> str:
     out: list[str] = []
     in_class = False
@@ -61,40 +80,19 @@ def _translate(pattern: str) -> str:
     while i < len(pattern):
         ch = pattern[i]
         if ch == "\\":
-            nxt = pattern[i + 1]
-            if nxt == "p":
-                end = pattern.index("}", i)
-                ranges = _categories()[pattern[i + 3 : end]]
-                out.append(ranges if in_class else f"[{ranges}]")
-                i = end + 1
-                continue
-            if nxt in "dws":
-                inner = {"d": "0-9", "w": _WORD, "s": WS}[nxt]
-                out.append(inner if in_class else f"[{inner}]")
-            elif nxt in "DS":
-                if in_class:
-                    raise ValueError(f"\\{nxt} inside a class is not supported: {pattern!r}")
-                out.append("[^0-9]" if nxt == "D" else f"[^{WS}]")
-            elif nxt == "b" and not in_class:
-                out.append(_BOUNDARY)
-            else:
-                out.append(ch + nxt)
-            i += 2
+            piece, i = _escape(pattern, i, in_class)
+            out.append(piece)
             continue
         if ch == "[" and not in_class:
             in_class = True
         elif ch == "]" and in_class:
             in_class = False
-        elif ch == "$" and not in_class:
-            out.append(r"\Z")
-            i += 1
-            continue
-        out.append(ch)
+        out.append(r"\Z" if ch == "$" and not in_class else ch)
         i += 1
     return "".join(out)
 
 
-@lru_cache(maxsize=None)
+@cache
 def compile_js(pattern: str, ignore_case: bool = False) -> re.Pattern[str]:
     """Compile a pattern written the JavaScript way."""
     return re.compile(_translate(pattern), re.IGNORECASE if ignore_case else 0)

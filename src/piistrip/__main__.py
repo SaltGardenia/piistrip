@@ -13,12 +13,14 @@ details in it keep their labels and new ones are added.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import sys
 from pathlib import Path
 
 from . import __version__, parse_key, restore_text, strip_text
+from .pseudonymise import Key
 
 
 def _read(path: str) -> str:
@@ -34,15 +36,14 @@ def _write(path: str, text: str) -> None:
         Path(path).write_text(text, encoding="utf-8")
 
 
-def _save_key(path: Path, key: dict) -> None:
+def _save_key(path: Path, key: Key) -> None:
     """Write the key so only this user can read it: it holds the real details."""
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as handle:
         json.dump(key, handle, ensure_ascii=False, indent=1)
-    try:
+    # A file system without permissions (Windows) refuses: the file is still written.
+    with contextlib.suppress(OSError):
         os.chmod(path, 0o600)
-    except OSError:
-        pass  # a file system without permissions (Windows): the file is still written
 
 
 def _lines(path: str | None) -> list[str]:
@@ -64,7 +65,9 @@ def main(argv: list[str] | None = None) -> int:
     strip_command = commands.choices["strip"]
     strip_command.add_argument("--dates", action="store_true", help="also take out every date, not only a date of birth")
     strip_command.add_argument("--urls", action="store_true", help="also take out every web address")
-    strip_command.add_argument("--always", metavar="FILE", help="a file of your own words to take out wherever they appear, one on each line")
+    strip_command.add_argument(
+        "--always", metavar="FILE", help="a file of your own words to take out wherever they appear, one on each line"
+    )
     strip_command.add_argument("--never", metavar="FILE", help="a file of words to leave alone, one on each line")
     args = parser.parse_args(argv)
 
@@ -82,7 +85,11 @@ def main(argv: list[str] | None = None) -> int:
         done = strip_text(text, earlier, dates=args.dates, urls=args.urls, always=always, never=never)
         _save_key(key_path, done.key)
         _write(args.output, done.text)
-        print(f"piistrip: {sum(done.counts.values())} places replaced, {len(done.key['entries'])} details in {key_path}. Read the result before you send it: not every detail is found.", file=sys.stderr)
+        print(
+            f"piistrip: {sum(done.counts.values())} places replaced, {len(done.key['entries'])} details in {key_path}."
+            " Read the result before you send it: not every detail is found.",
+            file=sys.stderr,
+        )
         return 0
 
     if earlier is None:

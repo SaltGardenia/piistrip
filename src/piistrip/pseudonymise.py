@@ -26,11 +26,11 @@ import json
 import re
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
 from ._jsre import compile_js, one_space, split_ws, trim
 from ._rules import RULES
-from .detect import LABELS, Finding
+from ._base import LABELS, Finding
 
 
 @dataclass
@@ -72,6 +72,47 @@ _LABEL_NUMBER = compile_js(r" (\d+)\]$")
 _HAS_SPACE = compile_js(r"\s")
 
 
+def _phone_key(v: str) -> str:
+    # A phone number is its digits, with +44 / +27 read as the leading 0.
+    d = re.sub(r"[^0-9]", "", v)
+    if d.startswith("44") and len(d) == 12:
+        d = "0" + d[2:]
+    if d.startswith("27") and len(d) == 11:
+        d = "0" + d[2:]
+    return d
+
+
+def _name_key(v: str) -> str:
+    # "Dlamini, Sipho" is "Sipho Dlamini".
+    parts = v.split(",")
+    ordered = parts[1] + " " + parts[0] if len(parts) == 2 and trim(parts[1]) else v
+    return _loose_key(ordered)
+
+
+def _loose_key(v: str) -> str:
+    return trim(one_space(_DOTS_COMMAS.sub(" ", v.lower())))
+
+
+def _as_written(v: str) -> str:
+    # Every character counts, and so does its case.
+    return v
+
+
+# How each kind of detail is compared. A kind not here is compared in upper case without spaces or dashes.
+_KEY_OF: dict[str, Callable[[str], str]] = {
+    "phone": _phone_key,
+    "name": _name_key,
+    "address": _loose_key,
+    "email": str.lower,
+    "dob": one_space,
+    "date": one_space,
+    "gps": one_space,
+    "custom": lambda v: one_space(v.lower()),
+    "secret": _as_written,
+    "url": _as_written,
+}
+
+
 def key_of(kind: str, value: str) -> str:
     """What makes two ways of writing a detail the same detail.
 
@@ -79,30 +120,8 @@ def key_of(kind: str, value: str) -> str:
     digits, with +44 / +27 read as the leading 0.
     """
     v = trim(value)
-    if kind == "phone":
-        d = re.sub(r"[^0-9]", "", v)
-        if d.startswith("44") and len(d) == 12:
-            d = "0" + d[2:]
-        if d.startswith("27") and len(d) == 11:
-            d = "0" + d[2:]
-        return d
-    if kind == "name":
-        # "Dlamini, Sipho" is "Sipho Dlamini".
-        parts = v.split(",")
-        ordered = parts[1] + " " + parts[0] if len(parts) == 2 and trim(parts[1]) else v
-        return trim(one_space(_DOTS_COMMAS.sub(" ", ordered.lower())))
-    if kind == "address":
-        return trim(one_space(_DOTS_COMMAS.sub(" ", v.lower())))
-    if kind == "email":
-        return v.lower()
-    if kind in ("dob", "date", "gps"):
-        return one_space(v)
-    if kind == "custom":
-        return one_space(v.lower())
-    if kind in ("secret", "url"):
-        # Every character counts, and so does its case.
-        return v
-    return _SPACE_DASH.sub("", v.upper())
+    compare = _KEY_OF.get(kind)
+    return compare(v) if compare else _SPACE_DASH.sub("", v.upper())
 
 
 def entities_from(findings: list[Finding]) -> list[Entity]:
@@ -177,28 +196,28 @@ def assign_labels(entities: list[Entity], key: Optional[Key] = None) -> tuple[di
     A detail the key already has keeps its label; a new one gets the next
     number of its kind, in the order given.
     """
-    entries: list[dict[str, Any]] = [{**e, "values": list(e["values"])} for e in key["entries"]] if key else []
-    by_id = {e["type"] + ":" + e["key"]: e for e in entries}
+    entries: list[dict[str, Any]] = [{**old, "values": list(old["values"])} for old in key["entries"]] if key else []
+    by_id = {old["type"] + ":" + old["key"]: old for old in entries}
     next_number: dict[str, int] = {}
-    for e in entries:
-        m = _LABEL_NUMBER.search(e["label"])
-        next_number[e["type"]] = max(next_number.get(e["type"], 0), int(m.group(1)) if m else 0)
+    for old in entries:
+        m = _LABEL_NUMBER.search(old["label"])
+        next_number[old["type"]] = max(next_number.get(old["type"], 0), int(m.group(1)) if m else 0)
 
     labels: dict[str, str] = {}
-    for e in entities:
-        if not e.accepted:
+    for entity in entities:
+        if not entity.accepted:
             continue
-        entry = by_id.get(e.id)
+        entry = by_id.get(entity.id)
         if entry is None:
-            n = next_number.get(e.type, 0) + 1
-            next_number[e.type] = n
-            entry = {"label": f"[{LABELS[e.type]} {n}]", "type": e.type, "key": e.key, "values": []}
-            by_id[e.id] = entry
+            n = next_number.get(entity.type, 0) + 1
+            next_number[entity.type] = n
+            entry = {"label": f"[{LABELS[entity.type]} {n}]", "type": entity.type, "key": entity.key, "values": []}
+            by_id[entity.id] = entry
             entries.append(entry)
-        for v in e.values:
+        for v in entity.values:
             if v not in entry["values"]:
                 entry["values"].append(v)
-        labels[e.id] = entry["label"]
+        labels[entity.id] = entry["label"]
 
     created = key["created"] if key else _now()
     return labels, {"kind": KEY_KIND, "version": 1, "created": created, "entries": entries}
@@ -287,6 +306,18 @@ def count_labels(texts: list[str], matchers: list[Matcher]) -> dict[str, int]:
     return counts
 
 
+def _key_entry(e: object) -> Optional[dict[str, Any]]:
+    """One entry of a key file, or None when it is not one this version can read."""
+    if not isinstance(e, dict):
+        return None
+    label, kind, key, values = e.get("label"), e.get("type"), e.get("key"), e.get("values")
+    if not isinstance(label, str) or not isinstance(kind, str) or kind not in LABELS:
+        return None
+    if not isinstance(key, str) or not isinstance(values, list):
+        return None
+    return {"label": label, "type": kind, "key": key, "values": [v for v in values if isinstance(v, str)]}
+
+
 def parse_key(text: str) -> Key:
     """A key from its JSON, checked. Raises ValueError with a message a person can read."""
     try:
@@ -295,16 +326,7 @@ def parse_key(text: str) -> Key:
         data = None
     if not isinstance(data, dict) or data.get("kind") != KEY_KIND or not isinstance(data.get("entries"), list):
         raise ValueError("That is not a key file made by piistrip.")
-    entries: list[dict[str, Any]] = []
-    for e in data["entries"]:
-        if not isinstance(e, dict):
-            continue
-        label, kind, key, values = e.get("label"), e.get("type"), e.get("key"), e.get("values")
-        if not isinstance(label, str) or not isinstance(kind, str) or kind not in LABELS:
-            continue
-        if not isinstance(key, str) or not isinstance(values, list):
-            continue
-        entries.append({"label": label, "type": kind, "key": key, "values": [v for v in values if isinstance(v, str)]})
+    entries = [entry for entry in map(_key_entry, data["entries"]) if entry is not None]
     created = data["created"] if isinstance(data.get("created"), str) else _now()
     return {"kind": KEY_KIND, "version": 1, "created": created, "entries": entries}
 

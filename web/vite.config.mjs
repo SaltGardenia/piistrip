@@ -61,5 +61,12 @@ export default defineConfig({
 	},
 	test: {
 		include: ['test/**/*.test.mjs'],
+		coverage: {
+			// The rules both versions share, and the example makers. app.mjs is the page itself: it is tried in a browser.
+			include: ['engine/*.mjs', 'samples.mjs'],
+			reporter: ['text-summary'],
+			// The floor: a change that leaves more of the rules untested fails.
+			thresholds: {lines: 97, branches: 88},
+		},
 	},
 });

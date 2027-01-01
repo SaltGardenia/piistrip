@@ -12,8 +12,12 @@
 /** @param {string} s */
 const digits = (s) => s.replace(/\D/g, '');
 
-/** @param {string} d */
-function luhn(d) {
+/**
+ * The Luhn check, on a string of digits (card numbers, SA ID numbers).
+ *
+ * @param {string} d
+ */
+export function luhn(d) {
 	let sum = 0;
 	for (let i = 0; i < d.length; i++) {
 		let n = Number(d[d.length - 1 - i]);
@@ -22,6 +26,68 @@ function luhn(d) {
 	}
 	return d.length > 0 && sum % 10 === 0;
 }
+
+/**
+ * A South African ID number: YYMMDD, four digits, citizenship 0–2, a digit,
+ * and a Luhn check digit.
+ *
+ * @param {string} digits 13 digits
+ */
+export function isSaId(digits) {
+	if (!/^\d{13}$/.test(digits)) return false;
+	const month = Number(digits.slice(2, 4));
+	const day = Number(digits.slice(4, 6));
+	if (month < 1 || month > 12 || day < 1 || day > 31) return false;
+	if (!'012'.includes(digits[10] ?? '')) return false;
+	return luhn(digits);
+}
+
+/**
+ * An NHS number (England, Wales, Isle of Man): ten digits, modulus-11 check.
+ * Numbers are issued from 4xx and 6xx–7xx; that keeps a random ten-digit
+ * reference from passing one time in eleven.
+ *
+ * @param {string} digits 10 digits
+ */
+export function isNhsNumber(digits) {
+	if (!/^[467]\d{9}$/.test(digits)) return false;
+	let sum = 0;
+	for (let i = 0; i < 9; i++) sum += Number(digits[i]) * (10 - i);
+	const check = 11 - (sum % 11);
+	if (check === 10) return false;
+	return (check === 11 ? 0 : check) === Number(digits[9]);
+}
+
+/**
+ * An IBAN: country, two check digits, the account; mod-97 of the
+ * rearranged number is 1.
+ *
+ * @param {string} iban without spaces, upper case
+ */
+export function isIban(iban) {
+	if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(iban)) return false;
+	const moved = iban.slice(4) + iban.slice(0, 4);
+	let rest = 0;
+	for (const ch of moved) {
+		const n = ch >= 'A' ? String(ch.charCodeAt(0) - 55) : ch;
+		for (const d of n) rest = (rest * 10 + Number(d)) % 97;
+	}
+	return rest === 1;
+}
+
+/**
+ * A UK National Insurance number: two letters (not D, F, I, Q, U or V; the
+ * second not O; not BG, GB, KN, NK, NT, TN or ZZ), six digits, A–D.
+ *
+ * @param {string} ni without spaces, upper case
+ */
+export function isUkNi(ni) {
+	if (!/^[A-CEGHJ-PR-TW-Z][A-CEGHJ-NPR-TW-Z]\d{6}[A-D]$/.test(ni)) return false;
+	return !['BG', 'GB', 'KN', 'NK', 'NT', 'TN', 'ZZ'].includes(ni.slice(0, 2));
+}
+
+/** @param {number} n @param {number} low @param {number} high */
+const between = (n, low, high) => n >= low && n <= high;
 
 /** Sum of each digit times its weight. @param {string} d @param {number[]} weights */
 const weighted = (d, weights) => weights.reduce((sum, w, i) => sum + w * Number(d[i]), 0);
@@ -36,6 +102,14 @@ const EIN_PREFIXES = new Set('01 02 03 04 05 06 10 11 12 13 14 15 16 20 21 22 23
 
 /** @type {Record<string, (value: string) => boolean>} */
 export const CHECKS = {
+	sa_id: (v) => isSaId(digits(v)),
+	nhs: (v) => isNhsNumber(digits(v)),
+	iban: (v) => isIban(v.replace(/ /g, '')),
+	// A card: 13 to 19 digits that pass Luhn, and not a South African ID (which passes it too).
+	card: (v) => { const d = digits(v); return d.length >= 13 && d.length <= 19 && luhn(d) && !isSaId(d); },
+	uk_ni: (v) => isUkNi(v.replace(/ /g, '').toUpperCase()),
+	// A phone number written in full: it starts with +, 0 or (0, and has 9 to 15 digits.
+	phone_lead: (v) => { const d = digits(v); return (v.startsWith('+') || v.startsWith('0') || v.startsWith('(0')) && d.length >= 9 && d.length <= 15; },
 	has_digit: (v) => /\d/.test(v),
 
 	phone_digits: (v) => { const n = digits(v).length; return n >= 9 && n <= 15; },
@@ -55,13 +129,6 @@ export const CHECKS = {
 
 	us_ein: (v) => EIN_PREFIXES.has(v.slice(0, 2)),
 
-	us_aba: (v) => {
-		const d = digits(v);
-		if (d.length !== 9) return false;
-		const bank = Number(d.slice(0, 2));
-		if (!(bank <= 12 || (bank >= 21 && bank <= 32) || (bank >= 61 && bank <= 72) || bank === 80)) return false;
-		return weighted(d, [3, 7, 1, 3, 7, 1, 3, 7, 1]) % 10 === 0;
-	},
 
 	// Two decimal numbers: the first within 90 either way, the second within 180.
 	// Without a degree sign or N, S, E, W it needs four decimals, or "1.250, 2.500" would pass.
@@ -72,7 +139,7 @@ export const CHECKS = {
 	},
 
 	// Not a placeholder ("${PASSWORD}", "<token>") and not a plain word ("required").
-	secretish: (v) => !/^[$<{%\[(*]/.test(v) && !/^\*+$/.test(v) && (/\d/.test(v) || /[^A-Za-z0-9]/.test(v) || (/[a-z]/.test(v) && /[A-Z]/.test(v.slice(1)))),
+	secretish: (v) => !/^[$<{%[(*]/.test(v) && !/^\*+$/.test(v) && (/\d/.test(v) || /[^A-Za-z0-9]/.test(v) || (/[a-z]/.test(v) && /[A-Z]/.test(v.slice(1)))),
 
 	// At least two groups and a digit, so "a::b" in code is not an address.
 	ipv6: (v) => v.split(':').filter(Boolean).length >= 2 && /\d/.test(v),
@@ -136,8 +203,8 @@ export const CHECKS = {
 	se_dk: (v) => {
 		const d = digits(v).slice(-10);
 		const [a, b, c] = [Number(d.slice(0, 2)), Number(d.slice(2, 4)), Number(d.slice(4, 6))];
-		const swedish = b >= 1 && b <= 12 && ((c >= 1 && c <= 31) || (c >= 61 && c <= 91)) && luhn(d);
-		const danish = digits(v).length === 10 && v.includes('-') && a >= 1 && a <= 31 && b >= 1 && b <= 12;
+		const swedish = between(b, 1, 12) && (between(c, 1, 31) || between(c, 61, 91)) && luhn(d);
+		const danish = digits(v).length === 10 && v.includes('-') && between(a, 1, 31) && between(b, 1, 12);
 		return swedish || danish;
 	},
 
