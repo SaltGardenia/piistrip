@@ -20,9 +20,9 @@ No AI inside. Nothing is sent anywhere. No dependencies.</p>
 ![A made-up example is clicked, the personal details are found and replaced by labels, an answer with labels gets the details back, and the page shows its accuracy and the laws it is built for](https://raw.githubusercontent.com/automize-co-za/piistrip/main/docs/demo.gif)
 
 ```
-Dear Jennifer Martinez,                              Dear [Name 1],
-Your Social Security number 536-22-8726 is on file.  Your Social Security number [US SSN 1] is on file.
-Call (312) 555-0180.                           →     Call [Phone 1].
+Dear Jennifer Martinez,                   Dear [Name 1],
+Your SSN 536-22-8726 is on file.          Your SSN [US SSN 1] is on file.
+Call (312) 555-0180.                →     Call [Phone 1].
 ```
 
 Each detail becomes a label. The same detail gets the same label every time, so the text still makes sense to the model. You keep a key; with it, the labels in whatever comes back turn into the details again.
