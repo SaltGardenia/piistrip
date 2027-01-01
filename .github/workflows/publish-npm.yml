@@ -2,9 +2,13 @@
 #
 # Started by hand only (Actions tab, "Run workflow"). It uses npm's trusted
 # publishing: npm trusts this workflow in this repository, so there is no
-# token to keep. That is set once on npmjs.com, on the package's Settings
-# page, under "Trusted publisher" (repository automize-co-za/piistrip,
-# workflow publish-npm.yml).
+# token to keep. That is set on npmjs.com, on the package's Settings page,
+# under "Trusted publisher" (repository automize-co-za/piistrip, workflow
+# publish-npm.yml).
+#
+# It is a staged publish: the new version is uploaded, and goes live only
+# after a maintainer approves it on npmjs.com with their second factor. So
+# nobody who gets into this repository can put out a package alone.
 
 name: Publish to npm
 
@@ -29,5 +33,5 @@ jobs:
         working-directory: web
       - run: npm test
         working-directory: web
-      - run: npm publish --access public
+      - run: npm stage publish . --access public
         working-directory: web/engine
