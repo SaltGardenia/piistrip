@@ -274,6 +274,7 @@ A new check goes into both check files, with a case that uses it; then run `node
 - **Something missed or wrongly taken:** [open an issue](https://github.com/automize-co-za/piistrip/issues/new/choose). Please do not paste real personal details; a made-up line with the same shape is enough.
 - **Want to help:** the issues marked [good first issue](https://github.com/automize-co-za/piistrip/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) are small and well described.
 - **A security problem:** see [SECURITY.md](SECURITY.md).
+- **How we treat each other:** see the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Contributors
 

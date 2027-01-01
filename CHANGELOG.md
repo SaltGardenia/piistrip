@@ -2,6 +2,11 @@
 
 The newest release is first. Dates are year-month-day.
 
+## Not released yet
+
+- Both packages now carry their types: the Python package is marked as typed (`py.typed`), and the npm package has TypeScript type files, written from the code's own comments.
+- A code of conduct.
+
 ## 0.3.2 (2027-01-01)
 
 - New: about 30 more numbers that carry a check digit, each found only when its check digit is right. A number that passes the check of more than one country is still taken; its label says what kind of number it is ("National ID"), not which country's.

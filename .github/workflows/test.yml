@@ -72,5 +72,8 @@ jobs:
           node scripts/update-checks.mjs
           git diff --exit-code -- ../cases
       - run: npm run build
+      - name: The npm package carries its TypeScript types
+        working-directory: web/engine
+        run: npm pack --dry-run 2>&1 | grep -q 'index.d.mts'
       - name: The built page is sealed
         run: node scripts/check-seal.mjs

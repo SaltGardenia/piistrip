@@ -17,4 +17,6 @@ web/engine/rules.json
 # copied in when the npm package is packed
 web/engine/LICENSE
 web/engine/NOTICE.md
+# TypeScript types, written from the code's own comments when the npm package is packed
+web/engine/*.d.mts
 .coverage
