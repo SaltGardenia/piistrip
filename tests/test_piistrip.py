@@ -1,0 +1,113 @@
+import json
+import stat
+
+import pytest
+
+from piistrip import find, header_type, manual_entity, parse_key, restore_text, strip, strip_text
+from piistrip.__main__ import main
+from piistrip.detect import is_iban, is_nhs_number, is_sa_id, is_uk_ni, luhn
+from piistrip.names import name_kind, name_likeness
+from piistrip.pseudonymise import key_of
+
+LETTER = "Dear Thabo Mokoena,\nYour ID number 8001015009087 is on file. Write to thabo.mokoena@example.com.\nKind regards"
+
+
+def test_checks_accept_the_real_thing_and_reject_one_digit_off():
+    assert luhn("4111111111111111") and not luhn("4111111111111112") and not luhn("")
+    assert is_sa_id("8001015009087") and not is_sa_id("8001015009088") and not is_sa_id("8013015009087")
+    assert is_nhs_number("9434765919") is False  # starts with 9: not issued
+    assert is_nhs_number("4010232137") and not is_nhs_number("4010232138")
+    assert is_iban("GB82WEST12345698765432") and not is_iban("GB82WEST12345698765433")
+    assert is_uk_ni("AB123456C") and not is_uk_ni("BG123456C") and not is_uk_ni("AB123456E")
+
+
+def test_names_come_from_the_lists_and_the_scorer():
+    assert name_kind("Thabo").first and name_kind("Mokoena").surname
+    assert name_kind("Will").word and not name_kind("Thabo").word
+    assert name_likeness("Oyelaran") > 0.7 and name_likeness("Quarterly") < 0.2
+
+
+def test_strips_and_puts_back_exactly_what_was_there():
+    stripped = strip_text(LETTER)
+    for detail in ("Mokoena", "8001015009087", "example.com"):
+        assert detail not in stripped.text
+    assert stripped.text.startswith("Dear [Name 1],")
+    assert "Kind regards" in stripped.text
+
+    back = restore_text(stripped.text, stripped.key)
+    assert back.text == LETTER
+    assert back.restored >= 3
+    assert back.unknown == []
+
+
+def test_the_same_detail_keeps_its_label_when_carrying_on_from_a_key():
+    first = strip_text("Dear Thabo Mokoena,")
+    second = strip_text("Dear Sipho Dlamini,\nDear Thabo Mokoena,", first.key)
+    assert second.text == "Dear [Name 2],\nDear [Name 1],"
+    assert second.key["created"] == first.key["created"]
+
+
+def test_a_find_that_is_not_accepted_stays_and_a_missed_one_can_be_added():
+    text = "Dear Thabo Mokoena, the project is called Blue Heron."
+    entities = find(text)
+    assert [e.values for e in entities] == [["Thabo Mokoena"]]
+    entities[0].accepted = False
+    entities.append(manual_entity("name", "Blue Heron"))
+    assert strip(text, entities).text == "Dear Thabo Mokoena, the project is called [Name 1]."
+
+
+def test_a_label_the_key_does_not_hold_is_left_and_reported():
+    key = {"kind": "automize-pseudonym-key", "version": 1, "created": "2027-01-01", "entries": []}
+    back = restore_text("Dear [Name 9],", key)
+    assert (back.text, back.restored, back.unknown) == ("Dear [Name 9],", 0, ["[Name 9]"])
+
+
+def test_a_key_survives_json_and_a_bad_one_is_refused():
+    stripped = strip_text(LETTER)
+    again = parse_key(json.dumps(stripped.key))
+    assert restore_text(stripped.text, again).text == LETTER
+    with pytest.raises(ValueError, match="not a key file"):
+        parse_key("not json")
+    with pytest.raises(ValueError, match="not a key file"):
+        parse_key(json.dumps({"kind": "something else", "entries": []}))
+    bad_entries = {**stripped.key, "entries": [{"label": 1}, {"label": "[X 1]", "type": "evil", "key": "k", "values": []}]}
+    assert parse_key(json.dumps(bad_entries))["entries"] == []
+
+
+def test_two_ways_of_writing_a_detail_are_one_detail():
+    assert key_of("phone", "+27 82 555 1234") == key_of("phone", "082 555 1234") == "0825551234"
+    assert key_of("name", "Dlamini, Sipho") == key_of("name", "sipho  dlamini")
+    assert key_of("sa_id", "800101 5009 087") == "8001015009087"
+
+
+def test_a_header_says_what_a_column_holds():
+    assert header_type("Surname") == "name"
+    assert header_type("ID_number") == "id"
+    assert header_type("Company name") is None
+    assert header_type("") is None
+
+
+def test_command_line_strips_to_a_private_key_file_and_restores(tmp_path, capsys):
+    source = tmp_path / "letter.txt"
+    source.write_text(LETTER, encoding="utf-8")
+    key = tmp_path / "key.json"
+    out = tmp_path / "stripped.txt"
+
+    assert main(["strip", str(source), "--key", str(key), "-o", str(out)]) == 0
+    stripped = out.read_text(encoding="utf-8")
+    assert "Mokoena" not in stripped and "[Name 1]" in stripped
+    assert "Mokoena" in key.read_text(encoding="utf-8")
+    assert stat.S_IMODE(key.stat().st_mode) == 0o600
+
+    answer = tmp_path / "answer.txt"
+    answer.write_text("Summary for [Name 1].", encoding="utf-8")
+    capsys.readouterr()
+    assert main(["restore", str(answer), "--key", str(key)]) == 0
+    assert capsys.readouterr().out == "Summary for Thabo Mokoena."
+
+
+def test_command_line_refuses_to_restore_without_a_key(tmp_path, capsys):
+    answer = tmp_path / "answer.txt"
+    answer.write_text("Summary for [Name 1].", encoding="utf-8")
+    assert main(["restore", str(answer), "--key", str(tmp_path / "missing.json")]) == 1
+    assert "no key file" in capsys.readouterr().err

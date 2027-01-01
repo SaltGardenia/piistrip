@@ -1,0 +1,1433 @@
+[
+ {
+  "text": "Luhn accepts a valid card and rejects one digit off",
+  "findings": [],
+  "stripped": "Luhn accepts a valid card and rejects one digit off"
+ },
+ {
+  "text": "an SA ID needs a real date, citizenship 0–2 and its check digit",
+  "findings": [],
+  "stripped": "an SA ID needs a real date, citizenship 0–2 and its check digit"
+ },
+ {
+  "text": "an NHS number passes modulus 11 and starts 4, 6 or 7",
+  "findings": [],
+  "stripped": "an NHS number passes modulus 11 and starts 4, 6 or 7"
+ },
+ {
+  "text": "an IBAN passes mod 97",
+  "findings": [],
+  "stripped": "an IBAN passes mod 97"
+ },
+ {
+  "text": "a UK NI number has allowed letters and no reserved prefix",
+  "findings": [],
+  "stripped": "a UK NI number has allowed letters and no reserved prefix"
+ },
+ {
+  "text": "finds numbers by shape and check, and drops ones that fail",
+  "findings": [],
+  "stripped": "finds numbers by shape and check, and drops ones that fail"
+ },
+ {
+  "text": "ID 8001015009087 card 4111 1111 1111 1111 IBAN GB82 WEST 1234 5698 7654 32",
+  "findings": [
+   [
+    "sa_id",
+    "8001015009087"
+   ],
+   [
+    "card",
+    "4111 1111 1111 1111"
+   ],
+   [
+    "iban",
+    "GB82 WEST 1234 5698 7654 32"
+   ]
+  ],
+  "stripped": "ID [SA ID 1] card [Card 1] IBAN [IBAN 1]"
+ },
+ {
+  "text": "4111 1111 1111 1111",
+  "findings": [
+   [
+    "card",
+    "4111 1111 1111 1111"
+   ]
+  ],
+  "stripped": "[Card 1]"
+ },
+ {
+  "text": "GB82 WEST 1234 5698 7654 32",
+  "findings": [
+   [
+    "iban",
+    "GB82 WEST 1234 5698 7654 32"
+   ]
+  ],
+  "stripped": "[IBAN 1]"
+ },
+ {
+  "text": "ref 8001015009088 and 4111 1111 1111 1112",
+  "findings": [],
+  "stripped": "ref 8001015009088 and 4111 1111 1111 1112"
+ },
+ {
+  "text": "finds emails, phones and NI numbers",
+  "findings": [],
+  "stripped": "finds emails, phones and NI numbers"
+ },
+ {
+  "text": "Mail a.b+c@mail.example.co.za, call 082 555 1234 or +44 7700 900123. NI AB 12 34 56 C.",
+  "findings": [
+   [
+    "email",
+    "a.b+c@mail.example.co.za"
+   ],
+   [
+    "phone",
+    "082 555 1234"
+   ],
+   [
+    "phone",
+    "+44 7700 900123"
+   ],
+   [
+    "uk_ni",
+    "AB 12 34 56 C"
+   ]
+  ],
+  "stripped": "Mail [Email 1], call [Phone 1] or [Phone 2]. NI [UK NI number 1]."
+ },
+ {
+  "text": "082 555 1234",
+  "findings": [
+   [
+    "phone",
+    "082 555 1234"
+   ]
+  ],
+  "stripped": "[Phone 1]"
+ },
+ {
+  "text": "+44 7700 900123",
+  "findings": [
+   [
+    "phone",
+    "+44 7700 900123"
+   ]
+  ],
+  "stripped": "[Phone 1]"
+ },
+ {
+  "text": "AB 12 34 56 C",
+  "findings": [
+   [
+    "uk_ni",
+    "AB 12 34 56 C"
+   ]
+  ],
+  "stripped": "[UK NI number 1]"
+ },
+ {
+  "text": "does not take a year, an amount or a date for a phone number",
+  "findings": [],
+  "stripped": "does not take a year, an amount or a date for a phone number"
+ },
+ {
+  "text": "Paid 12500 on 2024-01-15, total 1 250 000.",
+  "findings": [],
+  "stripped": "Paid 12500 on 2024-01-15, total 1 250 000."
+ },
+ {
+  "text": "finds names after a title, a label and Dear, and a known first name with a surname",
+  "findings": [],
+  "stripped": "finds names after a title, a label and Dear, and a known first name with a surname"
+ },
+ {
+  "text": "Dear Mr John Smith,",
+  "findings": [
+   [
+    "name",
+    "John Smith"
+   ]
+  ],
+  "stripped": "Dear Mr [Name 1],"
+ },
+ {
+  "text": "John Smith",
+  "findings": [
+   [
+    "name",
+    "John Smith"
+   ]
+  ],
+  "stripped": "[Name 1]"
+ },
+ {
+  "text": "Name: Thandi van der Merwe",
+  "findings": [
+   [
+    "name",
+    "Thandi van der Merwe"
+   ]
+  ],
+  "stripped": "Name: [Name 1]"
+ },
+ {
+  "text": "Thandi van der Merwe",
+  "findings": [
+   [
+    "name",
+    "Thandi van der Merwe"
+   ]
+  ],
+  "stripped": "[Name 1]"
+ },
+ {
+  "text": "Hello Nomsa, Pieter Botha called.",
+  "findings": [
+   [
+    "name",
+    "Nomsa"
+   ],
+   [
+    "name",
+    "Pieter Botha"
+   ]
+  ],
+  "stripped": "Hello [Name 1], [Name 2] called."
+ },
+ {
+  "text": "Pieter Botha",
+  "findings": [
+   [
+    "name",
+    "Pieter Botha"
+   ]
+  ],
+  "stripped": "[Name 1]"
+ },
+ {
+  "text": "SURNAME: DLAMINI",
+  "findings": [
+   [
+    "name",
+    "DLAMINI"
+   ]
+  ],
+  "stripped": "SURNAME: [Name 1]"
+ },
+ {
+  "text": "leaves \"Dear Sir\" and capitalised words that are not names alone",
+  "findings": [],
+  "stripped": "leaves \"Dear Sir\" and capitalised words that are not names alone"
+ },
+ {
+  "text": "Dear Sir, the Invoice Total for Standard Bank is due on Monday.",
+  "findings": [],
+  "stripped": "Dear Sir, the Invoice Total for Standard Bank is due on Monday."
+ },
+ {
+  "text": "finds names the lists back up, with nothing around them to say so",
+  "findings": [],
+  "stripped": "finds names the lists back up, with nothing around them to say so"
+ },
+ {
+  "text": "Present: Lindiwe Ndlovu, Mark Botha and Oyelaran Dlamini.",
+  "findings": [
+   [
+    "name",
+    "Lindiwe Ndlovu"
+   ],
+   [
+    "name",
+    "Mark Botha"
+   ],
+   [
+    "name",
+    "Oyelaran Dlamini"
+   ]
+  ],
+  "stripped": "Present: [Name 1], [Name 2] and [Name 3]."
+ },
+ {
+  "text": "Lindiwe Ndlovu",
+  "findings": [
+   [
+    "name",
+    "Lindiwe Ndlovu"
+   ]
+  ],
+  "stripped": "[Name 1]"
+ },
+ {
+  "text": "Mark Botha",
+  "findings": [
+   [
+    "name",
+    "Mark Botha"
+   ]
+  ],
+  "stripped": "[Name 1]"
+ },
+ {
+  "text": "Oyelaran Dlamini",
+  "findings": [
+   [
+    "name",
+    "Oyelaran Dlamini"
+   ]
+  ],
+  "stripped": "[Name 1]"
+ },
+ {
+  "text": "Sales Director Chukwuemeka Adebayo resigned.",
+  "findings": [
+   [
+    "name",
+    "Chukwuemeka Adebayo"
+   ]
+  ],
+  "stripped": "Sales Director [Name 1] resigned."
+ },
+ {
+  "text": "Chukwuemeka Adebayo",
+  "findings": [
+   [
+    "name",
+    "Chukwuemeka Adebayo"
+   ]
+  ],
+  "stripped": "[Name 1]"
+ },
+ {
+  "text": "Signed J.P. van der Merwe and R. Pillay.",
+  "findings": [
+   [
+    "name",
+    "J.P. van der Merwe"
+   ],
+   [
+    "name",
+    "R. Pillay"
+   ]
+  ],
+  "stripped": "Signed [Name 1] and [Name 2]."
+ },
+ {
+  "text": "J.P. van der Merwe",
+  "findings": [
+   [
+    "name",
+    "J.P. van der Merwe"
+   ]
+  ],
+  "stripped": "[Name 1]"
+ },
+ {
+  "text": "ACTION: SIPHO KHUMALO. TAX INVOICE.",
+  "findings": [
+   [
+    "name",
+    "SIPHO KHUMALO"
+   ]
+  ],
+  "stripped": "ACTION: [Name 1]. TAX INVOICE."
+ },
+ {
+  "text": "SIPHO KHUMALO",
+  "findings": [
+   [
+    "name",
+    "SIPHO KHUMALO"
+   ]
+  ],
+  "stripped": "[Name 1]"
+ },
+ {
+  "text": "Smith, John and Hannah O'Connor",
+  "findings": [
+   [
+    "name",
+    "Smith, John"
+   ],
+   [
+    "name",
+    "Hannah O'Connor"
+   ]
+  ],
+  "stripped": "[Name 1] and [Name 2]"
+ },
+ {
+  "text": "Smith, John",
+  "findings": [
+   [
+    "name",
+    "Smith, John"
+   ]
+  ],
+  "stripped": "[Name 1]"
+ },
+ {
+  "text": "Hannah O'Connor",
+  "findings": [
+   [
+    "name",
+    "Hannah O'Connor"
+   ]
+  ],
+  "stripped": "[Name 1]"
+ },
+ {
+  "text": "Apologies: Grace Okonkwo, Will Smith",
+  "findings": [
+   [
+    "name",
+    "Grace Okonkwo"
+   ],
+   [
+    "name",
+    "Will Smith"
+   ]
+  ],
+  "stripped": "Apologies: [Name 1], [Name 2]"
+ },
+ {
+  "text": "Grace Okonkwo",
+  "findings": [
+   [
+    "name",
+    "Grace Okonkwo"
+   ]
+  ],
+  "stripped": "[Name 1]"
+ },
+ {
+  "text": "Will Smith",
+  "findings": [
+   [
+    "name",
+    "Will Smith"
+   ]
+  ],
+  "stripped": "[Name 1]"
+ },
+ {
+  "text": "finds names after a sign-off, in a From line and in an email address",
+  "findings": [],
+  "stripped": "finds names after a sign-off, in a From line and in an email address"
+ },
+ {
+  "text": "Kind regards,\nBongiwe Nxumalo\nCompany Secretary",
+  "findings": [
+   [
+    "name",
+    "Bongiwe Nxumalo"
+   ]
+  ],
+  "stripped": "Kind regards,\n[Name 1]\nCompany Secretary"
+ },
+ {
+  "text": "Bongiwe Nxumalo",
+  "findings": [
+   [
+    "name",
+    "Bongiwe Nxumalo"
+   ]
+  ],
+  "stripped": "[Name 1]"
+ },
+ {
+  "text": "Regards,\nThe Finance Team",
+  "findings": [],
+  "stripped": "Regards,\nThe Finance Team"
+ },
+ {
+  "text": "From: Pieter Steyn\nTo: Finance Team",
+  "findings": [
+   [
+    "name",
+    "Pieter Steyn"
+   ]
+  ],
+  "stripped": "From: [Name 1]\nTo: Finance Team"
+ },
+ {
+  "text": "Pieter Steyn",
+  "findings": [
+   [
+    "name",
+    "Pieter Steyn"
+   ]
+  ],
+  "stripped": "[Name 1]"
+ },
+ {
+  "text": "Ask priya.naidoo@acme.co.za. Priya Naidoo knows.",
+  "findings": [
+   [
+    "email",
+    "priya.naidoo@acme.co.za"
+   ],
+   [
+    "name",
+    "Priya Naidoo"
+   ]
+  ],
+  "stripped": "Ask [Email 1]. [Name 1] knows."
+ },
+ {
+  "text": "Priya Naidoo",
+  "findings": [
+   [
+    "name",
+    "Priya Naidoo"
+   ]
+  ],
+  "stripped": "[Name 1]"
+ },
+ {
+  "text": "leaves title-case words, job titles and places alone",
+  "findings": [],
+  "stripped": "leaves title-case words, job titles and places alone"
+ },
+ {
+  "text": "The Quarterly Report, Annual Financial Statements and Human Resources Policy.",
+  "findings": [],
+  "stripped": "The Quarterly Report, Annual Financial Statements and Human Resources Policy."
+ },
+ {
+  "text": "Grant Application deadlines. May Payment Schedule. Irish Data Protection Act. S.I. No. 336.",
+  "findings": [],
+  "stripped": "Grant Application deadlines. May Payment Schedule. Irish Data Protection Act. S.I. No. 336."
+ },
+ {
+  "text": "Sandton City, Gauteng. Stellenbosch University. Customer Service Terms.",
+  "findings": [],
+  "stripped": "Sandton City, Gauteng. Stellenbosch University. Customer Service Terms."
+ },
+ {
+  "text": "finds a street address with its town and code, a PO box and a labelled address",
+  "findings": [],
+  "stripped": "finds a street address with its town and code, a PO box and a labelled address"
+ },
+ {
+  "text": "Lives at 12 Long Street, Gardens, Cape Town, 8001.",
+  "findings": [
+   [
+    "address",
+    "12 Long Street, Gardens, Cape Town, 8001"
+   ]
+  ],
+  "stripped": "Lives at [Address 1]."
+ },
+ {
+  "text": "12 Long Street, Gardens, Cape Town, 8001",
+  "findings": [
+   [
+    "address",
+    "12 Long Street, Gardens, Cape Town, 8001"
+   ]
+  ],
+  "stripped": "[Address 1]"
+ },
+ {
+  "text": "Post to PO Box 1234, Rondebosch",
+  "findings": [
+   [
+    "address",
+    "PO Box 1234, Rondebosch"
+   ]
+  ],
+  "stripped": "Post to [Address 1]"
+ },
+ {
+  "text": "PO Box 1234, Rondebosch",
+  "findings": [
+   [
+    "address",
+    "PO Box 1234, Rondebosch"
+   ]
+  ],
+  "stripped": "[Address 1]"
+ },
+ {
+  "text": "Address: Flat 2, The Mews\nLeeds\nLS1 4AP\nPhone: n/a",
+  "findings": [
+   [
+    "address",
+    "Flat 2, The Mews\nLeeds\nLS1 4AP"
+   ]
+  ],
+  "stripped": "Address: [Address 1]\nPhone: n/a"
+ },
+ {
+  "text": "Flat 2, The Mews\nLeeds\nLS1 4AP",
+  "findings": [
+   [
+    "address",
+    "2, The Mews\nLeeds\nLS1 4AP"
+   ]
+  ],
+  "stripped": "Flat [Address 1]"
+ },
+ {
+  "text": "Postcode SW1A 1AA only",
+  "findings": [
+   [
+    "postcode",
+    "SW1A 1AA"
+   ]
+  ],
+  "stripped": "Postcode [Postcode 1] only"
+ },
+ {
+  "text": "finds details that only count after their label",
+  "findings": [],
+  "stripped": "finds details that only count after their label"
+ },
+ {
+  "text": "Date of birth: 12/03/1985; passport no: 123456789; sort code 12-34-56; account number: 62001234567; UTR 1234567890",
+  "findings": [
+   [
+    "dob",
+    "12/03/1985"
+   ],
+   [
+    "passport",
+    "123456789"
+   ],
+   [
+    "sort_code",
+    "12-34-56"
+   ],
+   [
+    "bank_account",
+    "62001234567"
+   ],
+   [
+    "tax_ref",
+    "1234567890"
+   ]
+  ],
+  "stripped": "Date of birth: [Date of birth 1]; passport no: [Passport 1]; sort code [Sort code 1]; account number: [Bank account 1]; UTR [Tax number 1]"
+ },
+ {
+  "text": "Invoice 123456789",
+  "findings": [],
+  "stripped": "Invoice 123456789"
+ },
+ {
+  "text": "takes a hinted cell whole, unless a checked finder takes all of it",
+  "findings": [],
+  "stripped": "takes a hinted cell whole, unless a checked finder takes all of it"
+ },
+ {
+  "text": "keeps the higher-priority find where two overlap",
+  "findings": [],
+  "stripped": "keeps the higher-priority find where two overlap"
+ },
+ {
+  "text": "reads what a column holds from its header",
+  "findings": [],
+  "stripped": "reads what a column holds from its header"
+ },
+ {
+  "text": "Company name",
+  "findings": [],
+  "stripped": "Company name"
+ },
+ {
+  "text": "Employee number",
+  "findings": [],
+  "stripped": "Employee number"
+ },
+ {
+  "text": "E-mail address",
+  "findings": [],
+  "stripped": "E-mail address"
+ },
+ {
+  "text": "Home address",
+  "findings": [],
+  "stripped": "Home address"
+ },
+ {
+  "text": "Date of Birth",
+  "findings": [],
+  "stripped": "Date of Birth"
+ },
+ {
+  "text": "knows first names, surnames and the ones that are everyday words",
+  "findings": [],
+  "stripped": "knows first names, surnames and the ones that are everyday words"
+ },
+ {
+  "text": "scores how name-like an unlisted word looks",
+  "findings": [],
+  "stripped": "scores how name-like an unlisted word looks"
+ },
+ {
+  "text": "refuses to look for names before the lists are in",
+  "findings": [],
+  "stripped": "refuses to look for names before the lists are in"
+ },
+ {
+  "text": "treats ways of writing one detail as one",
+  "findings": [],
+  "stripped": "treats ways of writing one detail as one"
+ },
+ {
+  "text": "+27 82 555 1234",
+  "findings": [
+   [
+    "phone",
+    "+27 82 555 1234"
+   ]
+  ],
+  "stripped": "[Phone 1]"
+ },
+ {
+  "text": "Dlamini, Sipho",
+  "findings": [
+   [
+    "name",
+    "Dlamini, Sipho"
+   ]
+  ],
+  "stripped": "[Name 1]"
+ },
+ {
+  "text": "sipho  dlamini",
+  "findings": [],
+  "stripped": "sipho  dlamini"
+ },
+ {
+  "text": "ab 12 34 56 c",
+  "findings": [
+   [
+    "uk_ni",
+    "ab 12 34 56 c"
+   ]
+  ],
+  "stripped": "[UK NI number 1]"
+ },
+ {
+  "text": "groups finds into details, keeping every spelling and the order found",
+  "findings": [],
+  "stripped": "groups finds into details, keeping every spelling and the order found"
+ },
+ {
+  "text": "numbers each kind from 1, skips rejected details, and keeps a loaded key's labels",
+  "findings": [],
+  "stripped": "numbers each kind from 1, skips rejected details, and keeps a loaded key's labels"
+ },
+ {
+  "text": "replaces every place a detail appears, longest first, as whole words, in any case for names",
+  "findings": [],
+  "stripped": "replaces every place a detail appears, longest first, as whole words, in any case for names"
+ },
+ {
+  "text": "JOHN SMITH rang from 082 555 1234; Smith again; Smithson not; 0825551234 not",
+  "findings": [
+   [
+    "name",
+    "JOHN SMITH"
+   ],
+   [
+    "phone",
+    "082 555 1234"
+   ],
+   [
+    "phone",
+    "0825551234"
+   ]
+  ],
+  "stripped": "[Name 1] rang from [Phone 1]; [Name 1] again; Smithson not; [Phone 1] not"
+ },
+ {
+  "text": "[Name 1] rang from [Phone 1]; [Name 1] again; Smithson not; 0825551234 not",
+  "findings": [
+   [
+    "phone",
+    "0825551234"
+   ]
+  ],
+  "stripped": "[Name 1] rang from [Phone 1]; [Name 1] again; Smithson not; [Phone 1] not"
+ },
+ {
+  "text": "gives a first name found alone the label of the one full name it is part of",
+  "findings": [],
+  "stripped": "gives a first name found alone the label of the one full name it is part of"
+ },
+ {
+  "text": "Dear Refilwe\nRe: Refilwe Mabaso and Sipho Dlamini, Sipho Nkosi. Hi Sipho",
+  "findings": [
+   [
+    "name",
+    "Refilwe"
+   ],
+   [
+    "name",
+    "Refilwe Mabaso"
+   ],
+   [
+    "name",
+    "Sipho Dlamini"
+   ],
+   [
+    "name",
+    "Sipho Nkosi"
+   ],
+   [
+    "name",
+    "Sipho"
+   ]
+  ],
+  "stripped": "Dear [Name 1]\nRe: [Name 1] and [Name 2], [Name 3]. Hi [Name 4]"
+ },
+ {
+  "text": "Refilwe Mabaso",
+  "findings": [
+   [
+    "name",
+    "Refilwe Mabaso"
+   ]
+  ],
+  "stripped": "[Name 1]"
+ },
+ {
+  "text": "Sipho Dlamini",
+  "findings": [
+   [
+    "name",
+    "Sipho Dlamini"
+   ]
+  ],
+  "stripped": "[Name 1]"
+ },
+ {
+  "text": "Sipho Nkosi",
+  "findings": [
+   [
+    "name",
+    "Sipho Nkosi"
+   ]
+  ],
+  "stripped": "[Name 1]"
+ },
+ {
+  "text": "keeps a name column cell its own label, so it comes back exactly",
+  "findings": [],
+  "stripped": "keeps a name column cell its own label, so it comes back exactly"
+ },
+ {
+  "text": "Dear Sarah Jones",
+  "findings": [
+   [
+    "name",
+    "Sarah Jones"
+   ]
+  ],
+  "stripped": "Dear [Name 1]"
+ },
+ {
+  "text": "Sarah Jones",
+  "findings": [
+   [
+    "name",
+    "Sarah Jones"
+   ]
+  ],
+  "stripped": "[Name 1]"
+ },
+ {
+  "text": "does not use a name part two people share",
+  "findings": [],
+  "stripped": "does not use a name part two people share"
+ },
+ {
+  "text": "makes a typed-in detail, or nothing for a blank one",
+  "findings": [],
+  "stripped": "makes a typed-in detail, or nothing for a blank one"
+ },
+ {
+  "text": "reads back only its own key files",
+  "findings": [],
+  "stripped": "reads back only its own key files"
+ },
+ {
+  "text": "restores the labels the key knows and lists the ones it does not",
+  "findings": [],
+  "stripped": "restores the labels the key knows and lists the ones it does not"
+ },
+ {
+  "text": "[Name 1] and [Name 7] and [not a label]",
+  "findings": [],
+  "stripped": "[Name 1] and [Name 7] and [not a label]"
+ },
+ {
+  "text": "Ann Lee and [Name 7] and [not a label]",
+  "findings": [
+   [
+    "name",
+    "Ann Lee"
+   ]
+  ],
+  "stripped": "[Name 1] and [Name 7] and [not a label]"
+ },
+ {
+  "text": "reads a country code only on a number of that country's length",
+  "findings": [],
+  "stripped": "reads a country code only on a number of that country's length"
+ },
+ {
+  "text": "44 1234 567",
+  "findings": [],
+  "stripped": "44 1234 567"
+ },
+ {
+  "text": " 5 Long St.,  Cape Town ",
+  "findings": [
+   [
+    "address",
+    "5 Long St.,  Cape Town"
+   ]
+  ],
+  "stripped": " [Address 1] "
+ },
+ {
+  "text": "5 long st cape town",
+  "findings": [],
+  "stripped": "5 long st cape town"
+ },
+ {
+  "text": "1  May 1980",
+  "findings": [],
+  "stripped": "1  May 1980"
+ },
+ {
+  "text": "1 May 1980",
+  "findings": [],
+  "stripped": "1 May 1980"
+ },
+ {
+  "text": "counts on from the highest label in the key, past 9",
+  "findings": [],
+  "stripped": "counts on from the highest label in the key, past 9"
+ },
+ {
+  "text": "Dear [Name 12]",
+  "findings": [],
+  "stripped": "Dear [Name 12]"
+ },
+ {
+  "text": "Dear PersonL SurnameL",
+  "findings": [
+   [
+    "name",
+    "Person"
+   ]
+  ],
+  "stripped": "Dear PersonL SurnameL"
+ },
+ {
+  "text": "leaves the parts of a rejected name, and parts too short to be one, alone",
+  "findings": [],
+  "stripped": "leaves the parts of a rejected name, and parts too short to be one, alone"
+ },
+ {
+  "text": "Jo van Wyk",
+  "findings": [
+   [
+    "name",
+    "Jo van Wyk"
+   ]
+  ],
+  "stripped": "[Name 1]"
+ },
+ {
+  "text": "J.P. Botha Nel",
+  "findings": [
+   [
+    "name",
+    "J.P. Botha"
+   ]
+  ],
+  "stripped": "[Name 1] Nel"
+ },
+ {
+  "text": "Sipho Dlamini and Dlamini; the van",
+  "findings": [
+   [
+    "name",
+    "Sipho Dlamini"
+   ],
+   [
+    "name",
+    "Dlamini"
+   ]
+  ],
+  "stripped": "[Name 1] and [Name 1]; the van"
+ },
+ {
+  "text": "gives a place two details claim to the first and longer one",
+  "findings": [],
+  "stripped": "gives a place two details claim to the first and longer one"
+ },
+ {
+  "text": "5 Long Street",
+  "findings": [
+   [
+    "address",
+    "5 Long Street"
+   ]
+  ],
+  "stripped": "[Address 1]"
+ },
+ {
+  "text": "Long Street",
+  "findings": [],
+  "stripped": "Long Street"
+ },
+ {
+  "text": "at 5 Long Street, Long  Street",
+  "findings": [
+   [
+    "address",
+    "5 Long Street, Long  Street"
+   ]
+  ],
+  "stripped": "at [Address 1]"
+ },
+ {
+  "text": "finds every detail of a very long list",
+  "findings": [],
+  "stripped": "finds every detail of a very long list"
+ },
+ {
+  "text": "[Email 1] [Email 751] [Email 1501]",
+  "findings": [],
+  "stripped": "[Email 1] [Email 751] [Email 1501]"
+ },
+ {
+  "text": "counts how often each detail appears over all the files",
+  "findings": [],
+  "stripped": "counts how often each detail appears over all the files"
+ },
+ {
+  "text": "Ann Lee, a@b.co, Lee",
+  "findings": [
+   [
+    "name",
+    "Ann Lee"
+   ],
+   [
+    "email",
+    "a@b.co"
+   ]
+  ],
+  "stripped": "[Name 1], [Email 1], [Name 1]"
+ },
+ {
+  "text": "takes only whole entries, and only text, from a key file",
+  "findings": [],
+  "stripped": "takes only whole entries, and only text, from a key file"
+ },
+ {
+  "text": "text in, text out",
+  "findings": [],
+  "stripped": "text in, text out"
+ },
+ {
+  "text": "Dear Thabo Mokoena,\nYour ID number 8001015009087 is on file. Write to thabo.mokoena@example.com.\nKind regards",
+  "findings": [
+   [
+    "name",
+    "Thabo Mokoena"
+   ],
+   [
+    "sa_id",
+    "8001015009087"
+   ],
+   [
+    "email",
+    "thabo.mokoena@example.com"
+   ]
+  ],
+  "stripped": "Dear [Name 1],\nYour ID number [SA ID 1] is on file. Write to [Email 1].\nKind regards"
+ },
+ {
+  "text": "replaces the details with labels and puts them back from the key",
+  "findings": [],
+  "stripped": "replaces the details with labels and puts them back from the key"
+ },
+ {
+  "text": "Kind regards",
+  "findings": [],
+  "stripped": "Kind regards"
+ },
+ {
+  "text": "keeps the same label for the same detail when carrying on from a key",
+  "findings": [],
+  "stripped": "keeps the same label for the same detail when carrying on from a key"
+ },
+ {
+  "text": "Dear Thabo Mokoena,",
+  "findings": [
+   [
+    "name",
+    "Thabo Mokoena"
+   ]
+  ],
+  "stripped": "Dear [Name 1],"
+ },
+ {
+  "text": "Dear Sipho Dlamini,\nDear Thabo Mokoena,",
+  "findings": [
+   [
+    "name",
+    "Sipho Dlamini"
+   ],
+   [
+    "name",
+    "Thabo Mokoena"
+   ]
+  ],
+  "stripped": "Dear [Name 1],\nDear [Name 2],"
+ },
+ {
+  "text": "Dear [Name 2],\nDear [Name 1],",
+  "findings": [],
+  "stripped": "Dear [Name 2],\nDear [Name 1],"
+ },
+ {
+  "text": "leaves a label alone, and reports it, when the key does not hold it",
+  "findings": [],
+  "stripped": "leaves a label alone, and reports it, when the key does not hold it"
+ },
+ {
+  "text": "Dear [Name 9],",
+  "findings": [],
+  "stripped": "Dear [Name 9],"
+ },
+ {
+  "text": "Dear Mr van der Merwe,\n\nThank you for your letter of 3 March. Your account number 62012345678 at our Sandton branch has been updated.\n\nKind regards,\nNomvula Khumalo\nClient Services",
+  "findings": [
+   [
+    "name",
+    "van der Merwe"
+   ],
+   [
+    "bank_account",
+    "62012345678"
+   ],
+   [
+    "name",
+    "Nomvula Khumalo"
+   ]
+  ],
+  "stripped": "Dear Mr [Name 1],\n\nThank you for your letter of 3 March. Your account number [Bank account 1] at our Sandton branch has been updated.\n\nKind regards,\n[Name 2]\nClient Services"
+ },
+ {
+  "text": "From: Sarah O'Connor\nTo: Pieter Botha\nCc: finance@example.co.za\n\nHi Pieter, please call me on +27 82 555 1234 or 011 555 0000.",
+  "findings": [
+   [
+    "name",
+    "Sarah O'Connor"
+   ],
+   [
+    "name",
+    "Pieter Botha"
+   ],
+   [
+    "email",
+    "finance@example.co.za"
+   ],
+   [
+    "name",
+    "Pieter"
+   ],
+   [
+    "phone",
+    "+27 82 555 1234"
+   ],
+   [
+    "phone",
+    "011 555 0000"
+   ]
+  ],
+  "stripped": "From: [Name 1]\nTo: [Name 2]\nCc: [Email 1]\n\nHi [Name 2], please call me on [Phone 1] or [Phone 2]."
+ },
+ {
+  "text": "Name: JOHN SMITH\nID number: 8001015009087\nDate of birth: 1 January 1980\nAddress: 12 Long Street, Gardens, Cape Town, 8001\nEmail: john.smith@example.com",
+  "findings": [
+   [
+    "name",
+    "JOHN SMITH"
+   ],
+   [
+    "sa_id",
+    "8001015009087"
+   ],
+   [
+    "dob",
+    "1 January 1980"
+   ],
+   [
+    "address",
+    "12 Long Street, Gardens, Cape Town, 8001"
+   ],
+   [
+    "email",
+    "john.smith@example.com"
+   ]
+  ],
+  "stripped": "Name: [Name 1]\nID number: [SA ID 1]\nDate of birth: [Date of birth 1]\nAddress: [Address 1]\nEmail: [Email 1]"
+ },
+ {
+  "text": "The Finance Team met on Monday to review the Quarterly Report and the Annual Budget for South Africa.",
+  "findings": [],
+  "stripped": "The Finance Team met on Monday to review the Quarterly Report and the Annual Budget for South Africa."
+ },
+ {
+  "text": "Please send the invoice to Acme Trading (Pty) Ltd, attention: Thandiwe Nkosi, PO Box 1234, Randburg, 2125.",
+  "findings": [
+   [
+    "name",
+    "Thandiwe Nkosi"
+   ],
+   [
+    "address",
+    "PO Box 1234, Randburg, 2125"
+   ]
+  ],
+  "stripped": "Please send the invoice to Acme Trading (Pty) Ltd, attention: [Name 1], [Address 1]."
+ },
+ {
+  "text": "NHS number 943 476 5919, NI number QQ 12 34 56 C, sort code 12-34-56, account no 12345678.",
+  "findings": [
+   [
+    "sort_code",
+    "12-34-56"
+   ],
+   [
+    "bank_account",
+    "12345678"
+   ]
+  ],
+  "stripped": "NHS number 943 476 5919, NI number QQ 12 34 56 C, sort code [Sort code 1], account no [Bank account 1]."
+ },
+ {
+  "text": "My IBAN is GB82 WEST 1234 5698 7654 32 and my card is 4111 1111 1111 1111.",
+  "findings": [
+   [
+    "iban",
+    "GB82 WEST 1234 5698 7654 32"
+   ],
+   [
+    "card",
+    "4111 1111 1111 1111"
+   ]
+  ],
+  "stripped": "My IBAN is [IBAN 1] and my card is [Card 1]."
+ },
+ {
+  "text": "Patient: Zoë Müller\nPassport no: A12345678\nNext of kin: Renée D'Souza (spouse)",
+  "findings": [
+   [
+    "name",
+    "Zoë Müller"
+   ],
+   [
+    "passport",
+    "A12345678"
+   ],
+   [
+    "name",
+    "Renée D'Souza"
+   ]
+  ],
+  "stripped": "Patient: [Name 1]\nPassport no: [Passport 1]\nNext of kin: [Name 2] (spouse)"
+ },
+ {
+  "text": "Geagte Mnr Jacobus du Plessis,\nU adres is 45 Kerk Straat, Stellenbosch, 7600.\nVriendelike groete\nAnnelize Pretorius",
+  "findings": [
+   [
+    "name",
+    "Mnr Jacobus du Plessis"
+   ],
+   [
+    "address",
+    "45 Kerk Straat, Stellenbosch, 7600"
+   ]
+  ],
+  "stripped": "Geagte [Name 1],\nU adres is [Address 1].\nVriendelike groete\nAnnelize Pretorius"
+ },
+ {
+  "text": "Server 192.168.0.12 logged a sign-in by thabo.mokoena@example.com; Thabo Mokoena confirmed it was him.",
+  "findings": [
+   [
+    "ip",
+    "192.168.0.12"
+   ],
+   [
+    "email",
+    "thabo.mokoena@example.com"
+   ],
+   [
+    "name",
+    "Thabo Mokoena"
+   ]
+  ],
+  "stripped": "Server [IP address 1] logged a sign-in by [Email 1]; [Name 1] confirmed it was him."
+ },
+ {
+  "text": "Smith, John and Dlamini, Sipho attended. Apologies: Grace Okonkwo, Will Smith and Mark Botha.",
+  "findings": [
+   [
+    "name",
+    "Smith, John"
+   ],
+   [
+    "name",
+    "Dlamini, Sipho"
+   ],
+   [
+    "name",
+    "Grace Okonkwo"
+   ],
+   [
+    "name",
+    "Will Smith"
+   ],
+   [
+    "name",
+    "Mark Botha"
+   ]
+  ],
+  "stripped": "[Name 1] and [Name 2] attended. Apologies: [Name 3], [Name 4] and [Name 5]."
+ },
+ {
+  "text": "J.P. van der Merwe and A. Naidoo signed on behalf of the trustees.",
+  "findings": [
+   [
+    "name",
+    "J.P. van der Merwe"
+   ],
+   [
+    "name",
+    "Naidoo"
+   ]
+  ],
+  "stripped": "[Name 1] and A. [Name 2] signed on behalf of the trustees."
+ },
+ {
+  "text": "Flat 4, 221B Baker Street, London, NW1 6XE is the address on file for Dr Watson.",
+  "findings": [
+   [
+    "address",
+    "Flat 4, 221B Baker Street, London"
+   ],
+   [
+    "postcode",
+    "NW1 6XE"
+   ],
+   [
+    "name",
+    "Watson"
+   ]
+  ],
+  "stripped": "[Address 1], [Postcode 1] is the address on file for Dr [Name 1]."
+ },
+ {
+  "text": "Call 082 555 1234, 082-555-1234 or +27825551234: all the same phone.",
+  "findings": [
+   [
+    "phone",
+    "082 555 1234"
+   ],
+   [
+    "phone",
+    "082-555-1234"
+   ],
+   [
+    "phone",
+    "+27825551234"
+   ]
+  ],
+  "stripped": "Call [Phone 1], [Phone 1] or [Phone 1]: all the same phone."
+ },
+ {
+  "text": "Tax reference number: 9012345678. UTR 12345 67890.",
+  "findings": [
+   [
+    "tax_ref",
+    "9012345678"
+   ],
+   [
+    "tax_ref",
+    "12345 67890"
+   ]
+  ],
+  "stripped": "Tax reference number: [Tax number 1]. UTR [Tax number 2]."
+ },
+ {
+  "text": "Sales Director Chukwuemeka Adebayo presented; Mrs. Lindiwe Sisulu-Mahlangu seconded.",
+  "findings": [
+   [
+    "name",
+    "Chukwuemeka Adebayo"
+   ],
+   [
+    "name",
+    "Lindiwe Sisulu-Mahlangu"
+   ]
+  ],
+  "stripped": "Sales Director [Name 1] presented; Mrs. [Name 2] seconded."
+ },
+ {
+  "text": "No personal details here: the meeting is at 10:30 in Room 4 on 12/05/2026 and costs R1,250.00.",
+  "findings": [],
+  "stripped": "No personal details here: the meeting is at 10:30 in Room 4 on 12/05/2026 and costs R1,250.00."
+ },
+ {
+  "text": "Attention:\tSipho Dlamini\nContact:\tsipho@example.org\nEmployee name - NALEDI MOKOENA",
+  "findings": [
+   [
+    "name",
+    "Sipho Dlamini"
+   ],
+   [
+    "email",
+    "sipho@example.org"
+   ],
+   [
+    "name",
+    "NALEDI MOKOENA"
+   ]
+  ],
+  "stripped": "Attention:\t[Name 1]\nContact:\t[Email 1]\nEmployee name - [Name 2]"
+ },
+ {
+  "text": "Thanks,\n\nBongani\n\nSent from my phone",
+  "findings": [
+   [
+    "name",
+    "Bongani"
+   ]
+  ],
+  "stripped": "Thanks,\n\n[Name 1]\n\nSent from my phone"
+ },
+ {
+  "text": "Hello Aisha, I am writing about 😀 emoji and the naïve café owner Søren Kierkegaard.",
+  "findings": [
+   [
+    "name",
+    "Aisha"
+   ]
+  ],
+  "stripped": "Hello [Name 1], I am writing about 😀 emoji and the naïve café owner Søren Kierkegaard."
+ }
+]

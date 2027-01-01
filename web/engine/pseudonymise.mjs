@@ -1,0 +1,380 @@
+/*
+ *
+ *	Copyright (c) 2026 Capitol Hill Consulting (Proprietary) Limited.
+ *	SPDX-License-Identifier: MIT
+ *
+ *	Turn personal details into labels, the same label every time:
+ *	"John Smith" is [Name 1] wherever it appears, and next time too when the key from this time
+ *	is loaded first.
+ *
+ *	  entitiesFrom()  groups the finds of detect.mjs into the details found
+ *	                  (one per person, address, number…), for review.
+ *	  assignLabels()  gives each accepted detail its label, keeping the ones
+ *	                  a loaded key already has.
+ *	  replaceAll()    writes the labels into a piece of text: every place the
+ *	                  detail's text appears, not only where it was found, so a
+ *	                  name found after "Dear" is also replaced in the body.
+ *	  restore()       puts the details back from the key.
+ *
+ *	The key is never sent anywhere: the person keeps it. Without it a label cannot be turned back into the detail.
+ *
+ */
+
+import { LABELS } from './detect.mjs';
+
+/** @typedef {import('./detect.mjs').PiiType} PiiType */
+/** @typedef {import('./detect.mjs').Finding} Finding */
+
+/**
+ * One detail found: a person's name, an address, an ID number. `values` are
+ * the ways it is written ("+27 82 555 1234", "082 555 1234").
+ *
+ * @typedef {{id: string, type: PiiType, key: string, values: string[], count: number, accepted: boolean, manual: boolean, cell?: boolean}} Entity
+ */
+
+/** @typedef {{label: string, type: PiiType, key: string, values: string[]}} KeyEntry */
+/** @typedef {{kind: 'automize-pseudonym-key', version: 1, created: string, entries: KeyEntry[]}} KeyFile */
+
+const KEY_KIND = 'automize-pseudonym-key';
+
+/** Types matched in any letter case. The rest are numbers and codes. */
+const CASELESS = new Set(['name', 'address', 'email', 'postcode', 'uk_ni', 'iban', 'passport']);
+
+/**
+ * What makes two ways of writing a detail the same detail: case, spacing and
+ * punctuation do not count; a phone number is its digits, with +44 / +27
+ * read as the leading 0.
+ *
+ * @param {PiiType} type
+ * @param {string} value
+ */
+export function keyOf(type, value) {
+	const v = value.trim();
+	switch (type) {
+		case 'phone': {
+			let d = v.replace(/\D/g, '');
+			if (d.startsWith('44') && d.length === 12) d = '0' + d.slice(2);
+			if (d.startsWith('27') && d.length === 11) d = '0' + d.slice(2);
+			return d;
+		}
+		case 'name': {
+			// "Dlamini, Sipho" is "Sipho Dlamini".
+			const [last, first, ...rest] = v.split(',');
+			const ordered = first?.trim() && !rest.length ? first + ' ' + last : v;
+			return ordered.toLowerCase().replace(/[.,]/g, ' ').replace(/\s+/g, ' ').trim();
+		}
+		case 'address':
+			return v.toLowerCase().replace(/[.,]/g, ' ').replace(/\s+/g, ' ').trim();
+		case 'email':
+			return v.toLowerCase();
+		case 'dob':
+			return v.replace(/\s+/g, ' ');
+		default:
+			return v.toUpperCase().replace(/[\s-]/g, '');
+	}
+}
+
+/**
+ * The details in a set of finds, most found first.
+ *
+ * @param {Finding[]} findings
+ * @returns {Entity[]}
+ */
+export function entitiesFrom(findings) {
+	/** @type {Map<string, Entity>} */
+	const byKey = new Map();
+	for (const f of findings) {
+		const key = keyOf(f.type, f.value);
+		if (!key) continue;
+		const id = f.type + ':' + key;
+		let e = byKey.get(id);
+		if (!e) {
+			e = {id, type: f.type, key, values: [], count: 0, accepted: true, manual: false};
+			byKey.set(id, e);
+		}
+		if (!e.values.includes(f.value)) e.values.push(f.value);
+		if (f.cell) e.cell = true;
+		e.count++;
+	}
+	return foldNameParts([...byKey.values()]);
+}
+
+/**
+ * A name found on its own ("Dear Refilwe") that is part of exactly one
+ * full name found ("Refilwe Mabaso") is that person: one detail, so one
+ * label. buildMatchers does the same for the places it was not found.
+ *
+ * Not a whole cell under a name column ("Sarah" under "First name"): a
+ * label puts back its detail's first spelling, so that cell would come
+ * back as "Sarah Jones". Its own label puts back exactly what it was.
+ *
+ * @param {Entity[]} list
+ * @returns {Entity[]}
+ */
+function foldNameParts(list) {
+	const parts = nameParts(list);
+	const byId = new Map(list.map((e) => [e.id, e]));
+	return list.filter((e) => {
+		const [only] = e.values;
+		if (e.type !== 'name' || e.cell || e.values.length !== 1 || only === undefined || /\s/.test(only.trim())) return true;
+		const owner = byId.get(parts.get(only.trim().toLowerCase()) ?? '');
+		if (!owner || owner === e) return true;
+		owner.values.push(only);
+		owner.count += e.count;
+		return false;
+	});
+}
+
+/**
+ * A detail the person typed in themselves ("we missed this one").
+ *
+ * @param {PiiType} type
+ * @param {string} value
+ * @returns {Entity|null}
+ */
+export function manualEntity(type, value) {
+	const v = value.trim();
+	const key = keyOf(type, v);
+	if (!key) return null;
+	return {id: type + ':' + key, type, key, values: [v], count: 0, accepted: true, manual: true};
+}
+
+/**
+ * Each part of a multi-word name on its own ("Smith" for "John Smith"), as
+ * the same person, when it can only be that one person: a surname two of
+ * the names share is left alone.
+ *
+ * @param {Entity[]} entities
+ * @returns {Map<string, string>} word (lower case) => entity id
+ */
+export function nameParts(entities) {
+	/** @type {Map<string, Set<string>>} */
+	const owners = new Map();
+	for (const e of entities) {
+		if (e.type !== 'name' || !e.accepted) continue;
+		for (const value of e.values) {
+			const words = value.split(/\s+/).filter((w) => w.replace(/\./g, '').length > 2 && /^\p{Lu}/u.test(w));
+			if (words.length < 2) continue;
+			for (const w of words) {
+				const k = w.toLowerCase();
+				if (!owners.has(k)) owners.set(k, new Set());
+				owners.get(k)?.add(e.id);
+			}
+		}
+	}
+	/** @type {Map<string, string>} */
+	const out = new Map();
+	for (const [word, ids] of owners) {
+		const [only] = ids;
+		if (only !== undefined && ids.size === 1) out.set(word, only);
+	}
+	return out;
+}
+
+/**
+ * Labels for the accepted details. A detail the key already has keeps its
+ * label; a new one gets the next number of its kind, in the order given
+ * (the order the details were first found).
+ *
+ * @param {Entity[]} entities
+ * @param {KeyFile|null} [key]
+ * @returns {{labels: Map<string, string>, key: KeyFile}}
+ */
+export function assignLabels(entities, key = null) {
+	/** @type {KeyEntry[]} */
+	const entries = key ? key.entries.map((e) => ({...e, values: [...e.values]})) : [];
+	/** @type {Map<string, KeyEntry>} */
+	const byId = new Map(entries.map((e) => [e.type + ':' + e.key, e]));
+	/** @type {Map<string, number>} */
+	const next = new Map();
+	for (const e of entries) {
+		const n = Number(e.label.match(/ (\d+)\]$/)?.[1] ?? 0);
+		next.set(e.type, Math.max(next.get(e.type) ?? 0, n));
+	}
+
+	/** @type {Map<string, string>} */
+	const labels = new Map();
+	for (const e of entities) {
+		if (!e.accepted) continue;
+		let entry = byId.get(e.id);
+		if (!entry) {
+			const n = (next.get(e.type) ?? 0) + 1;
+			next.set(e.type, n);
+			entry = {label: `[${LABELS[e.type]} ${n}]`, type: e.type, key: e.key, values: []};
+			byId.set(e.id, entry);
+			entries.push(entry);
+		}
+		for (const v of e.values) if (!entry.values.includes(v)) entry.values.push(v);
+		labels.set(e.id, entry.label);
+	}
+
+	return {labels, key: {kind: KEY_KIND, version: 1, created: key?.created ?? new Date().toISOString(), entries}};
+}
+
+/** @param {string} s */
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * A pattern for one way of writing a detail: any run of spaces matches any
+ * other, and it must not sit inside a longer word or number.
+ *
+ * @param {string} value
+ */
+const valuePattern = (value) => escapeRe(value.trim()).replace(/\s+/g, '\\s+');
+
+/**
+ * The matcher replaceAll() uses: every way of writing every accepted detail,
+ * longest first so "John Smith" wins over "John". Built once per batch.
+ *
+ * @typedef {{re: RegExp, lookup: Map<string, string>}} Matcher
+ *
+ * @param {Entity[]} entities
+ * @param {Map<string, string>} labels entity id => label
+ * @returns {Matcher[]}
+ */
+export function buildMatchers(entities, labels) {
+	/** @type {Map<string, string>} */
+	const caseless = new Map();
+	/** @type {Map<string, string>} */
+	const exact = new Map();
+	for (const e of entities) {
+		const label = labels.get(e.id);
+		if (!label) continue;
+		for (const v of e.values) {
+			const t = v.trim().replace(/\s+/g, ' ');
+			if (t.length < 2) continue;
+			// The first detail to claim a way of writing keeps it.
+			const [map, k] = CASELESS.has(e.type) ? [caseless, t.toLowerCase()] : [exact, t];
+			if (!map.has(k)) map.set(k, label);
+		}
+	}
+	for (const [word, id] of nameParts(entities)) {
+		const label = labels.get(id);
+		if (label && !caseless.has(word)) caseless.set(word, label);
+	}
+
+	/** @type {Matcher[]} */
+	const out = [];
+	/** @param {Map<string, string>} map @param {string} flags */
+	const make = (map, flags) => {
+		const values = [...map.keys()].sort((a, b) => b.length - a.length);
+		// One alternation per 1,500 values keeps each pattern a size every browser compiles.
+		for (let i = 0; i < values.length; i += 1500) {
+			const chunk = values.slice(i, i + 1500);
+			const lookup = new Map(chunk.map((v) => [v, /** @type {string} */ (map.get(v))]));
+			out.push({re: new RegExp(`(?<![\\p{L}\\p{N}])(?:${chunk.map(valuePattern).join('|')})(?![\\p{L}\\p{N}])`, flags), lookup});
+		}
+	};
+	make(caseless, 'giu');
+	make(exact, 'gu');
+	return out;
+}
+
+/**
+ * The places in `text` a matcher finds, without overlaps (the first matcher,
+ * then the longer match, wins).
+ *
+ * @param {string} text
+ * @param {Matcher[]} matchers
+ * @returns {Array<{start: number, end: number, label: string}>}
+ */
+export function matchesIn(text, matchers) {
+	/** @type {Array<{start: number, end: number, label: string}>} */
+	const found = [];
+	for (const {re, lookup} of matchers) {
+		re.lastIndex = 0;
+		for (const m of text.matchAll(re)) {
+			if (m.index === undefined) continue;
+			const norm = m[0].replace(/\s+/g, ' ');
+			const label = lookup.get(norm) ?? lookup.get(norm.toLowerCase());
+			if (!label) continue;
+			const start = m.index;
+			const end = start + m[0].length;
+			if (found.some((f) => start < f.end && f.start < end)) continue;
+			found.push({start, end, label});
+		}
+	}
+	return found.sort((a, b) => a.start - b.start);
+}
+
+/**
+ * `text` with every accepted detail replaced by its label.
+ *
+ * @param {string} text
+ * @param {Matcher[]} matchers
+ */
+export function replaceAll(text, matchers) {
+	let out = '';
+	let at = 0;
+	for (const m of matchesIn(text, matchers)) {
+		out += text.slice(at, m.start) + m.label;
+		at = m.end;
+	}
+	return out + text.slice(at);
+}
+
+/**
+ * How many times each detail appears across `texts`, for the review list.
+ *
+ * @param {string[]} texts
+ * @param {Matcher[]} matchers
+ * @returns {Map<string, number>} label => count
+ */
+export function countLabels(texts, matchers) {
+	/** @type {Map<string, number>} */
+	const counts = new Map();
+	for (const t of texts) for (const m of matchesIn(t, matchers)) counts.set(m.label, (counts.get(m.label) ?? 0) + 1);
+	return counts;
+}
+
+/**
+ * The key file's contents, checked. Throws a message the page can show.
+ *
+ * @param {string} json
+ * @returns {KeyFile}
+ */
+export function parseKey(json) {
+	/** @type {unknown} */
+	let data = null;
+	try {
+		data = JSON.parse(json);
+	} catch {
+		data = null;
+	}
+	if (!data || typeof data !== 'object' || /** @type {{kind?: unknown}} */ (data).kind !== KEY_KIND || !Array.isArray(/** @type {{entries?: unknown}} */ (data).entries)) {
+		throw new Error('That is not a key file made by piistrip.');
+	}
+	const raw = /** @type {{created?: unknown, entries: unknown[]}} */ (data);
+	/** @type {KeyEntry[]} */
+	const entries = [];
+	for (const e of raw.entries) {
+		if (!e || typeof e !== 'object') continue;
+		const {label, type, key, values} = /** @type {Record<string, unknown>} */ (e);
+		if (typeof label !== 'string' || typeof type !== 'string' || !(type in LABELS) || typeof key !== 'string' || !Array.isArray(values)) continue;
+		entries.push({label, type: /** @type {PiiType} */ (type), key, values: values.filter((v) => typeof v === 'string')});
+	}
+	return {kind: KEY_KIND, version: 1, created: typeof raw.created === 'string' ? raw.created : new Date().toISOString(), entries};
+}
+
+/**
+ * Where the labels the key knows are in `text`, each with the detail to put
+ * back (the first way it was written), and the labels it does not know.
+ *
+ * @param {string} text
+ * @param {KeyFile} key
+ * @returns {{matches: Array<{start: number, end: number, label: string}>, unknown: string[]}}
+ */
+export function restoreMatches(text, key) {
+	const byLabel = new Map(key.entries.map((e) => [e.label, e.values[0] ?? '']));
+	/** @type {Array<{start: number, end: number, label: string}>} */
+	const matches = [];
+	/** @type {Set<string>} */
+	const unknown = new Set();
+	for (const m of text.matchAll(/\[[\p{L} ]+ \d+\]/gu)) {
+		const value = byLabel.get(m[0]);
+		if (value === undefined) { unknown.add(m[0]); continue; }
+		const start = /** @type {number} */ (m.index);
+		matches.push({start, end: start + m[0].length, label: value});
+	}
+	return {matches, unknown: [...unknown]};
+}

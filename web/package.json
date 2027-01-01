@@ -1,0 +1,25 @@
+{
+  "name": "piistrip-web",
+  "version": "0.1.0",
+  "description": "The piistrip website and the browser version of its rules.",
+  "keywords": ["pii", "redaction", "pseudonymisation", "privacy", "gdpr", "popia", "anonymise", "llm", "browser"],
+  "license": "MIT",
+  "author": "Capitol Hill Consulting (Proprietary) Limited (https://automize.co.za)",
+  "homepage": "https://piistrip.com",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "bootstrap": "^5.3.3",
+    "vite": "^8.3.3",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<!-- sealed -->
+	<meta name="referrer" content="no-referrer">
+	<title>piistrip: strip personal data from text, in your own browser</title>
+	<meta name="description" content="Take names, addresses, ID numbers and other personal details out of text before you paste it into an AI chat or send it to anyone, and put them back in the answer. It runs in your browser, and your browser blocks it from sending anything. Free and open source.">
+	<script type="module" src="./app.mjs"></script>
+</head>
+<body>
+	<header class="ps-hero">
+		<div class="container">
+			<p class="ps-brand mb-2">piistrip</p>
+			<h1 class="display-6 fw-semibold">Strip personal data before you send it</h1>
+			<p class="lead mb-0">Paste your text. The names, addresses, ID numbers and other personal details each become a label like [Name 1], so the text still makes sense to an AI chat, a colleague or a supplier. Paste the answer back and the details return. Free, no sign-up, open source.</p>
+		</div>
+	</header>
+
+	<main class="container py-4">
+		<div class="ps-notice mx-auto" role="note">
+			<h2 class="h6 mb-2">Before you start</h2>
+			<ul class="mb-0 small">
+				<li><strong>It never sends your text anywhere.</strong> Everything happens in this browser, and the browser itself blocks this page from sending anything to anyone.</li>
+				<li><strong>It is not 100% accurate.</strong> It finds most personal details, not all of them, and sometimes marks words that are not personal.</li>
+				<li><strong>You must check the result.</strong> Read the list of finds, add what was missed, and read the stripped text before you send it. You are responsible for what you send.</li>
+			</ul>
+		</div>
+
+		<div class="ps-panel mx-auto" data-pii-strip>
+			<p class="ps-seal small" data-ps-seal aria-live="polite">Checking that this page cannot send anything…</p>
+			<div class="btn-group mb-4" role="group" aria-label="What to do">
+				<input type="radio" class="btn-check" name="ps-mode" id="ps-mode-strip" value="strip" checked>
+				<label class="btn btn-outline-primary" for="ps-mode-strip">Remove the details</label>
+				<input type="radio" class="btn-check" name="ps-mode" id="ps-mode-restore" value="restore">
+				<label class="btn btn-outline-primary" for="ps-mode-restore">Put the details back</label>
+			</div>
+
+			<div data-ps-strip>
+				<h2 class="h5"><label for="ps-text">1. Paste your text</label></h2>
+				<textarea class="form-control ps-input" id="ps-text" rows="9" data-ps-text placeholder="Paste or type the text that has personal details in it"></textarea>
+				<details class="mt-3 small">
+					<summary>Stripped text before? Carry on from that key</summary>
+					<p class="text-muted mt-2 mb-2">Load the key from last time and the same person keeps the same label: [Name 1] this month is [Name 1] last month.</p>
+					<input class="form-control form-control-sm" type="file" accept=".json,application/json" data-ps-key-in aria-label="Key from last time">
+				</details>
+				<button type="button" class="btn btn-primary mt-3" data-ps-find>Find the personal details</button>
+				<div class="alert alert-danger mt-3 d-none" role="alert" data-ps-error></div>
+				<div class="mt-4 d-none" data-ps-review aria-live="polite"></div>
+			</div>
+
+			<div class="d-none" data-ps-restore>
+				<h2 class="h5"><label for="ps-restore-text">Put the details back</label></h2>
+				<p class="text-muted">Paste the text that came back, with the labels in it. You get the same text with the real details in place of the labels.</p>
+				<textarea class="form-control ps-input" id="ps-restore-text" rows="9" data-ps-restore-text placeholder="Paste the text that has labels like [Name 1] in it"></textarea>
+				<div class="mt-3">
+					<label class="form-label" for="ps-restore-key">Your key (.json)</label>
+					<input class="form-control" type="file" id="ps-restore-key" accept=".json,application/json" data-ps-restore-key>
+					<p class="form-text mb-0" data-ps-restore-key-note></p>
+				</div>
+				<button type="button" class="btn btn-primary mt-3" data-ps-restore-go>Put the details back</button>
+				<div class="alert alert-danger mt-3 d-none" role="alert" data-ps-restore-error></div>
+				<div class="mt-3" data-ps-restore-result aria-live="polite"></div>
+			</div>
+		</div>
+
+		<section class="ps-text mx-auto mt-5">
+			<h2 class="h4">How it works</h2>
+			<div class="row g-4">
+				<div class="col-md-4">
+					<h3 class="h6">It finds the details</h3>
+					<p class="small text-muted">ID numbers, NHS and National Insurance numbers, bank and card numbers, emails and phone numbers by their shape and check digits. Names and addresses from the words around them.</p>
+				</div>
+				<div class="col-md-4">
+					<h3 class="h6">You check, it labels</h3>
+					<p class="small text-muted">Untick what is not personal, add what was missed, and read exactly what you will send. The same person is the same label everywhere, so the text still makes sense.</p>
+				</div>
+				<div class="col-md-4">
+					<h3 class="h6">You keep the key</h3>
+					<p class="small text-muted">Send the stripped text. The key is the only way to turn [Name 1] back into a name, and it never leaves your computer. Paste the answer back and this page restores it.</p>
+				</div>
+			</div>
+		</section>
+
+		<section class="ps-text mx-auto mt-4">
+			<h2 class="h4">Questions</h2>
+			<details class="ps-faq">
+				<summary>How do I know nothing is sent?</summary>
+				<p>The page carries a browser security rule (Content-Security-Policy: connect-src 'none') that makes your browser refuse any request from it. Open your browser's developer tools, go to the Network tab, and strip some text: nothing goes out. The one refused request you will see in the console is the page testing its own seal, on a blob it made itself. You can also load the page, switch off your internet, and it still works. The code is open, so you can read it or run your own copy.</p>
+			</details>
+			<details class="ps-faq">
+				<summary>Does it find everything?</summary>
+				<p>No tool does. Numbers with check digits and fixed shapes are found reliably. Names have no shape: they are found from the words around them (Mr, Dear, Name:, Kind regards), from lists of about 45,000 first names and surnames, and from the names in email addresses. Addresses are found from street words and labels. Both can be missed or over-caught. That is why you see every find, can add your own, and can read exactly what you will send. Always read the stripped text before you send it: you are responsible for what you send.</p>
+			</details>
+			<details class="ps-faq">
+				<summary>How do I use it with an AI chat?</summary>
+				<p>Strip your text here and paste the stripped copy into the chat. When the answer comes back with [Name 1] and [Address 2] in it, paste it under "Put the details back". This tab remembers the key until you close it; download the key if you will come back later.</p>
+			</details>
+			<details class="ps-faq">
+				<summary>Is the stripped text anonymous?</summary>
+				<p>It is pseudonymised: the details are replaced, but you hold a key that can put them back, so under the GDPR and POPIA it is still personal data in your hands. Without the key, nobody can tell who [Name 1] is. Other details can still point to someone, such as a rare job title, an exact salary or a date: remove those too if they would.</p>
+			</details>
+			<details class="ps-faq">
+				<summary>Can it read Word, Excel or PDF files?</summary>
+				<p>No. It works on text only: copy the text out of the file and paste it here.</p>
+			</details>
+			<details class="ps-faq">
+				<summary>What does it cost?</summary>
+				<p>Nothing, and there is no sign-up. The code is open source under the MIT licence.</p>
+			</details>
+		</section>
+	</main>
+
+	<footer class="ps-footer">
+		<div class="container small">
+			<p class="mb-1">Sponsored by <a href="https://automize.co.za" rel="noopener">automize.co.za</a>.</p>
+			<p class="mb-0 text-muted">Open source under the MIT licence, with no warranty. <a href="https://github.com/automize-co-za/piistrip" rel="noopener">Code and problem reports on GitHub</a></p>
+		</div>
+	</footer>
+</body>
+</html>
