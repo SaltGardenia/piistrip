@@ -7,6 +7,7 @@ The newest release is first. Dates are year-month-day.
 - The website's seal is tighter. The page is now one file, and its rule lets it load nothing at all (`default-src 'none'`), not even a picture or a style sheet from its own site. Before, it could still ask its own site for those. The page's self-test also tries to show a picture, and the build fails if the page is not sealed.
 - A number such as `123.456.7890` is no longer taken as a phone number right after "version", "build" or "release". Thanks to @SaltGardenia (#8).
 - New: the Portuguese tax number (NIF), taken after a label such as "NIF" or "contribuinte" when its check digit is right. Thanks to @SaltGardenia (#10).
+- On Windows, `piistrip strip` now says that the key file is only as private as its folder, and the test that failed there passes. Found by @SaltGardenia (#13).
 - The repo is a Claude Code plugin: `/plugin install piistrip --marketplace automize-co-za/piistrip`. The skill moved from `skill/` to `skills/`.
 
 ## 0.3.1 (2027-01-01)

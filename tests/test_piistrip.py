@@ -1,4 +1,5 @@
 import json
+import os
 import stat
 
 import pytest
@@ -88,6 +89,17 @@ def test_a_header_says_what_a_column_holds():
     assert header_type("") is None
 
 
+def test_command_line_says_on_windows_that_the_key_is_as_private_as_its_folder(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr("piistrip.__main__._NO_FILE_MODES", True)
+    source = tmp_path / "letter.txt"
+    source.write_text(LETTER, encoding="utf-8")
+    key = tmp_path / "key.json"
+
+    assert main(["strip", str(source), "--key", str(key), "-o", str(tmp_path / "stripped.txt")]) == 0
+    assert "permissions of its folder" in capsys.readouterr().err
+    assert "Mokoena" in key.read_text(encoding="utf-8")
+
+
 def test_command_line_strips_to_a_private_key_file_and_restores(tmp_path, capsys):
     source = tmp_path / "letter.txt"
     source.write_text(LETTER, encoding="utf-8")
@@ -98,7 +110,9 @@ def test_command_line_strips_to_a_private_key_file_and_restores(tmp_path, capsys
     stripped = out.read_text(encoding="utf-8")
     assert "Mokoena" not in stripped and "[Name 1]" in stripped
     assert "Mokoena" in key.read_text(encoding="utf-8")
-    assert stat.S_IMODE(key.stat().st_mode) == 0o600
+    if os.name != "nt":  # Windows keeps no owner-only mode; the test below covers what it does there.
+        assert stat.S_IMODE(key.stat().st_mode) == 0o600
+        assert "Windows" not in capsys.readouterr().err
 
     answer = tmp_path / "answer.txt"
     answer.write_text("Summary for [Name 1].", encoding="utf-8")

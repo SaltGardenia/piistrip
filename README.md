@@ -111,7 +111,7 @@ piistrip strip   letter.txt --key key.json -o stripped.txt
 piistrip restore answer.txt --key key.json -o restored.txt
 ```
 
-Leave out the file to read from standard input, and `-o` to write to standard output. The key file is written so that only you can read it.
+Leave out the file to read from standard input, and `-o` to write to standard output. The key file is written so that only you can read it. On Windows a file is as private as its folder, so keep the key in a folder only you can read; the command says so when it writes one.
 
 `strip` also takes `--dates`, `--urls`, `--always words.txt` and `--never words.txt` (one word or phrase on each line).
 
