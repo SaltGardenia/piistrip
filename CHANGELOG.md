@@ -2,7 +2,7 @@
 
 The newest release is first. Dates are year-month-day.
 
-## Not released yet
+## 0.3.2 (2027-01-01)
 
 - New: about 30 more numbers that carry a check digit, each found only when its check digit is right. A number that passes the check of more than one country is still taken; its label says what kind of number it is ("National ID"), not which country's.
   - **United States:** a bank routing number and a prescriber's DEA number are now found without a label in front.

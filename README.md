@@ -275,6 +275,14 @@ A new check goes into both check files, with a case that uses it; then run `node
 - **Want to help:** the issues marked [good first issue](https://github.com/automize-co-za/piistrip/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) are small and well described.
 - **A security problem:** see [SECURITY.md](SECURITY.md).
 
+## Contributors
+
+Thank you to everyone who has made piistrip better:
+
+- [@SaltGardenia](https://github.com/SaltGardenia): the version-word fix for phone numbers, the Portuguese tax number, and finding the Windows key-file problem.
+
+Your name goes here with your first merged pull request. [CONTRIBUTING.md](CONTRIBUTING.md) says how to start.
+
 If piistrip saved you time, a ⭐ is the easiest way to say so.
 
 ## License
