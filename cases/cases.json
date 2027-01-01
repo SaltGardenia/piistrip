@@ -4186,5 +4186,50 @@
   "text": "Charity Registration Number: 111111",
   "findings": [],
   "stripped": "Charity Registration Number: 111111"
+ },
+ {
+  "text": "The score was 21-D-5 in the log.",
+  "findings": [],
+  "stripped": "The score was 21-D-5 in the log."
+ },
+ {
+  "text": "Reg: 231-D-12345 is on the car.",
+  "findings": [
+   [
+    "vehicle",
+    "231-D-12345"
+   ]
+  ],
+  "stripped": "Reg: [Vehicle 1] is on the car."
+ },
+ {
+  "text": "231-D-12345 was parked outside.",
+  "findings": [
+   [
+    "vehicle",
+    "231-D-12345"
+   ]
+  ],
+  "stripped": "[Vehicle 1] was parked outside."
+ },
+ {
+  "text": "87-D-12345 is an older plate.",
+  "findings": [
+   [
+    "vehicle",
+    "87-D-12345"
+   ]
+  ],
+  "stripped": "[Vehicle 1] is an older plate."
+ },
+ {
+  "text": "12-D-3 and 12-D-4 were both wrong.",
+  "findings": [],
+  "stripped": "12-D-3 and 12-D-4 were both wrong."
+ },
+ {
+  "text": "The plate 211-D-9 is short.",
+  "findings": [],
+  "stripped": "The plate 211-D-9 is short."
  }
 ]
