@@ -1,0 +1,71 @@
+/*
+ *	Checks that the built page (dist/) is sealed. Run after `npm run build`:
+ *
+ *		node scripts/check-seal.mjs
+ *
+ *	It fails when the page could load or send anything: a rule that allows
+ *	the page's own host or any other, a script the rule does not name, or
+ *	anything in the page that points at a file to fetch.
+ */
+
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+
+const dist = new URL('../dist/', import.meta.url);
+const html = readFileSync(new URL('index.html', dist), 'utf8');
+const headers = readFileSync(new URL('_headers', dist), 'utf8');
+/** @type {string[]} */
+const wrong = [];
+
+const rule = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/.exec(html)?.[1] ?? '';
+if (!rule) wrong.push('index.html has no Content-Security-Policy tag');
+if (!headers.includes(`Content-Security-Policy: ${rule}; frame-ancestors 'none'`)) wrong.push('_headers does not carry the same rule as the page');
+
+/** What each part of the rule must say, word for word. */
+const MUST = {
+	'default-src': "'none'",
+	'connect-src': "'none'",
+	'style-src': "'unsafe-inline'",
+	'img-src': 'data:',
+	'font-src': 'data:',
+	'object-src': "'none'",
+	'base-uri': "'none'",
+	'form-action': "'none'",
+};
+const parts = Object.fromEntries(rule.split('; ').map((part) => [part.split(' ')[0], part.split(' ').slice(1).join(' ')]));
+for (const [name, value] of Object.entries(MUST)) {
+	if (parts[name] !== value) wrong.push(`${name} must be ${value}, found ${parts[name] ?? 'nothing'}`);
+}
+for (const name of Object.keys(parts)) {
+	if (name !== 'script-src' && !(name in MUST)) wrong.push('Unexpected part in the rule: ' + name);
+}
+
+const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
+if (scripts.length !== 1) wrong.push(`The page must hold one script, found ${scripts.length}`);
+for (const [, attributes, code] of scripts) {
+	if (/\bsrc=/.test(attributes)) wrong.push('A script is loaded from a file');
+	const hash = `'sha256-${createHash('sha256').update(code).digest('base64')}'`;
+	if (parts['script-src'] !== hash) wrong.push('script-src does not name the script in the page');
+}
+
+// Nothing in the page may point at a file to load. Links a person clicks (<a href>) and the canonical address are not loads.
+const tags = html.replace(/<script\b[\s\S]*?<\/script>/g, '').replace(/<style\b[\s\S]*?<\/style>/g, '');
+for (const [tag] of tags.matchAll(/<(?:link|img|iframe|source|video|audio|embed|object|script)\b[^>]*>/g)) {
+	const target = /\b(?:href|src|srcset|data)="([^"]*)"/.exec(tag)?.[1];
+	if (target !== undefined && !target.startsWith('data:') && !/rel="canonical"/.test(tag)) wrong.push('The page loads a file: ' + tag.slice(0, 120));
+}
+for (const [, target] of html.matchAll(/url\(\s*["']?([^"')]*)/g)) {
+	if (!target.startsWith('data:') && !target.startsWith('#')) wrong.push('The styles load a file: ' + target.slice(0, 80));
+}
+if (/@import\b/.test(html.match(/<style\b[\s\S]*?<\/style>/)?.[0] ?? '')) wrong.push('The styles import another style sheet');
+
+if (html.includes('__VITE_')) wrong.push('The script holds a build marker that was never filled in, so it will fail when it runs');
+
+const extra = readdirSync(dist).filter((name) => /\.(?:js|mjs|css|woff2?)$/.test(name) || name === 'assets');
+if (extra.length) wrong.push('dist/ holds files the page should carry inside it: ' + extra.join(', '));
+
+if (wrong.length) {
+	console.error('The built page is NOT sealed:\n  ' + wrong.join('\n  '));
+	process.exit(1);
+}
+console.log('The built page is sealed: one file, nothing to load, nothing to send.');
