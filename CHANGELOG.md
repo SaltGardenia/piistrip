@@ -2,6 +2,24 @@
 
 The newest release is first. Dates are year-month-day.
 
+## Not released yet
+
+- Both packages now carry their types: the Python package is marked as typed (`py.typed`), and the npm package has TypeScript type files, written from the code's own comments.
+- A code of conduct.
+
+## 0.3.2 (2027-01-01)
+
+- New: about 30 more numbers that carry a check digit, each found only when its check digit is right. A number that passes the check of more than one country is still taken; its label says what kind of number it is ("National ID"), not which country's.
+  - **United States:** a bank routing number and a prescriber's DEA number are now found without a label in front.
+  - **Everywhere:** the machine-readable lines at the foot of a passport or ID card, a phone's IMEI, and Bitcoin (`bc1`) and Ethereum wallet addresses, under the new label "Crypto wallet".
+  - **Countries:** Argentina (CUIT, CUIL), Australia (ABN), Austria, Brazil (CPF, CNPJ), Bulgaria, Chile, China, Croatia, the Czech Republic and Slovakia, Estonia and Lithuania, Finland, Greece, Hong Kong, Iceland, Israel, Japan, Mexico (CURP, CLABE), New Zealand, Norway, Romania, Saudi Arabia, Singapore, South Korea, Taiwan, Thailand and Turkey.
+  - Short numbers that many order and phone numbers would also pass (Bulgaria, Croatia, Iceland, Israel, Japan, New Zealand, Saudi Arabia, Taiwan and Thailand's undashed form) are taken only after their label.
+- The website's seal is tighter. The page is now one file, and its rule lets it load nothing at all (`default-src 'none'`), not even a picture or a style sheet from its own site. Before, it could still ask its own site for those. The page's self-test also tries to show a picture, and the build fails if the page is not sealed.
+- A number such as `123.456.7890` is no longer taken as a phone number right after "version", "build" or "release". Thanks to @SaltGardenia (#8).
+- New: the Portuguese tax number (NIF), taken after a label such as "NIF" or "contribuinte" when its check digit is right. Thanks to @SaltGardenia (#10).
+- On Windows, `piistrip strip` now says that the key file is only as private as its folder, and the test that failed there passes. Found by @SaltGardenia (#13).
+- The repo is a Claude Code plugin: `/plugin install piistrip --marketplace automize-co-za/piistrip`. The skill moved from `skill/` to `plugin/skills/`, and it now points you to the install steps and leaves installing the package to you.
+
 ## 0.3.1 (2027-01-01)
 
 - The label for a driver's license is now `[Driver's license 1]`; it was `[Driving licence 1]`. A key made before still puts its old labels back.

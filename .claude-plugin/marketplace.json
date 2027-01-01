@@ -1,0 +1,15 @@
+{
+  "name": "piistrip",
+  "description": "piistrip: strip personal details from text before an AI reads it, and put them back in the answer.",
+  "owner": {
+    "name": "automize.co.za",
+    "url": "https://automize.co.za"
+  },
+  "plugins": [
+    {
+      "name": "piistrip",
+      "source": "./plugin",
+      "description": "Strip personal details out of a text file before Claude reads it, and put them back in the result."
+    }
+  ]
+}

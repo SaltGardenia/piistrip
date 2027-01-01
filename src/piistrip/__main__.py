@@ -36,6 +36,15 @@ def _write(path: str, text: str) -> None:
         Path(path).write_text(text, encoding="utf-8")
 
 
+# Windows keeps no owner-only mode on a file: a file there is as private as its folder.
+_NO_FILE_MODES = os.name == "nt"
+
+_FOLDER_NOTE = (
+    "Note: on Windows the key file gets the permissions of its folder. "
+    "Keep it in a folder only you can read: it holds the real details."
+)
+
+
 def _save_key(path: Path, key: Key) -> None:
     """Write the key so only this user can read it: it holds the real details."""
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
@@ -44,6 +53,8 @@ def _save_key(path: Path, key: Key) -> None:
     # A file system without permissions (Windows) refuses: the file is still written.
     with contextlib.suppress(OSError):
         os.chmod(path, 0o600)
+    if _NO_FILE_MODES:
+        print(_FOLDER_NOTE, file=sys.stderr)
 
 
 def _lines(path: str | None) -> list[str]:
