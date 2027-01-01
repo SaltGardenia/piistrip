@@ -4186,5 +4186,65 @@
   "text": "Charity Registration Number: 111111",
   "findings": [],
   "stripped": "Charity Registration Number: 111111"
+ },
+ {
+  "text": "Version 123.456.7890 is not out.",
+  "findings": [],
+  "stripped": "Version 123.456.7890 is not out."
+ },
+ {
+  "text": "Build 415.555.0100 shipped to nobody.",
+  "findings": [],
+  "stripped": "Build 415.555.0100 shipped to nobody."
+ },
+ {
+  "text": "Release 202.318.4400 is ready for review.",
+  "findings": [],
+  "stripped": "Release 202.318.4400 is ready for review."
+ },
+ {
+  "text": "v 321.654.9870 is the tag we cut.",
+  "findings": [],
+  "stripped": "v 321.654.9870 is the tag we cut."
+ },
+ {
+  "text": "ver 800.555.1212 was tagged last night.",
+  "findings": [],
+  "stripped": "ver 800.555.1212 was tagged last night."
+ },
+ {
+  "text": "RELEASE 202.318.4400 needs one more check.",
+  "findings": [],
+  "stripped": "RELEASE 202.318.4400 needs one more check."
+ },
+ {
+  "text": "Reach me at 930.167.3943 today.",
+  "findings": [
+   [
+    "phone",
+    "930.167.3943"
+   ]
+  ],
+  "stripped": "Reach me at [Phone 1] today."
+ },
+ {
+  "text": "Call 555.010.4477 before Friday.",
+  "findings": [
+   [
+    "phone",
+    "555.010.4477"
+   ]
+  ],
+  "stripped": "Call [Phone 1] before Friday."
+ },
+ {
+  "text": "My number is 800.555.1212.",
+  "findings": [
+   [
+    "phone",
+    "800.555.1212"
+   ]
+  ],
+  "stripped": "My number is [Phone 1]."
  }
 ]
