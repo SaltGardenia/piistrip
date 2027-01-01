@@ -1461,6 +1461,13 @@
   },
   {
    "type": "tax_ref",
+   "labels": ["nif", "nipc", "numero de contribuinte", "número de contribuinte", "contribuinte", "numero fiscal", "número fiscal", "nif number"],
+   "pattern": "(?<![\\p{L}]){labels}[^\\n\\d]{0,20}?(\\d{3}[. ]?\\d{3}[. ]?\\d{3})(?![\\d.])",
+   "group": true,
+   "check": "pt_nif"
+  },
+  {
+   "type": "tax_ref",
    "pattern": "(?<![\\d-])\\d{2}-\\d{7}(?![\\d-])",
    "check": "us_ein",
    "weak": true

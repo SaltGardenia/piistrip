@@ -303,6 +303,16 @@ def _phone_lead(v: str) -> bool:
     return v.startswith(("+", "0", "(0")) and 9 <= len(_digits(v)) <= 15
 
 
+def _pt_nif(v: str) -> bool:
+    # Portugal: nine digits whose first says who it is for, and a last digit of 11 minus the
+    # weighted sum of the other eight modulo 11, taken as zero below a remainder of two.
+    d = _digits(v)
+    if len(d) != 9 or d[0] in "04":
+        return False
+    remainder = _weighted(d, [9, 8, 7, 6, 5, 4, 3, 2]) % 11
+    return (0 if remainder < 2 else 11 - remainder) == int(d[8])
+
+
 CHECKS: dict[str, Callable[[str], bool]] = {
     "sa_id": lambda v: is_sa_id(_digits(v)),
     "nhs": lambda v: is_nhs_number(_digits(v)),
@@ -331,6 +341,7 @@ CHECKS: dict[str, Callable[[str], bool]] = {
     "nl_bsn": _nl_bsn,
     "ch_ahv": _ch_ahv,
     "ch_uid": _ch_uid,
+    "pt_nif": _pt_nif,
     "ca_sin": _ca_sin,
     "au_tfn": _au_tfn,
     "au_medicare": _au_medicare,
