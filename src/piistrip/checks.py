@@ -279,6 +279,19 @@ def _nl_bsn(v: str) -> bool:
     return len(d) == 9 and int(d) > 0 and (_weighted(d, [9, 8, 7, 6, 5, 4, 3, 2]) - int(d[8])) % 11 == 0
 
 
+def _ch_ahv(v: str) -> bool:
+    # Switzerland: the AHV / AVS number is 13 digits that start with 756 and end in an EAN-13 check digit.
+    d = _digits(v)
+    return len(d) == 13 and d.startswith("756") and (10 - _weighted(d, [1, 3] * 6) % 10) % 10 == int(d[12])
+
+
+def _ch_uid(v: str) -> bool:
+    # Switzerland: a company number (UID) is nine digits; the last is 11 minus the weighted sum modulo 11.
+    d = _digits(v)
+    check = (11 - _weighted(d, [5, 4, 3, 2, 7, 6, 5, 4]) % 11) % 11 if len(d) == 9 else 10
+    return check != 10 and check == int(d[8])
+
+
 def _card(v: str) -> bool:
     # A card: 13 to 19 digits that pass Luhn, and not a South African ID (which passes it too).
     d = _digits(v)
@@ -316,6 +329,8 @@ CHECKS: dict[str, Callable[[str], bool]] = {
     "ie_pps": _ie_pps,
     "be_nn": _be_nn,
     "nl_bsn": _nl_bsn,
+    "ch_ahv": _ch_ahv,
+    "ch_uid": _ch_uid,
     "ca_sin": _ca_sin,
     "au_tfn": _au_tfn,
     "au_medicare": _au_medicare,

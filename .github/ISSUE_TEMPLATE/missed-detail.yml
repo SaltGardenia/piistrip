@@ -1,0 +1,39 @@
+name: Something was missed
+description: A personal detail was left in the stripped text.
+labels: ["missed"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not paste real personal details.** Change the name and the digits first; keep the shape (the same number of digits, the same punctuation).
+  - type: textarea
+    id: text
+    attributes:
+      label: A made-up line that shows it
+      description: One or two lines are enough.
+      placeholder: "Member number: AB-1234567 was left as it is."
+    validations:
+      required: true
+  - type: input
+    id: kind
+    attributes:
+      label: What kind of detail is it?
+      placeholder: "A US health plan member number"
+    validations:
+      required: true
+  - type: input
+    id: country
+    attributes:
+      label: Country or language
+      placeholder: "USA, English"
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did you use it?
+      options:
+        - piistrip.com
+        - Python package
+        - JavaScript package
+        - Claude skill
+    validations:
+      required: true

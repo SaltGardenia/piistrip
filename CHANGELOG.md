@@ -4,6 +4,19 @@ The newest release is first. Dates are year-month-day.
 
 ## Not released yet
 
+- More is found in US text:
+  - addresses with a direction or a numbered street ("123 N Main St", "4521 W 5th Ave"), a number in words ("One Microsoft Way, Redmond, WA"), a highway or rural route, US street endings such as Creek, Ridge and Overpass, and military mail (APO, FPO, DPO);
+  - taxpayer numbers (ITIN) and Medicare numbers by their shape;
+  - after their label: a masked Social Security number or its last four digits, Medicaid, policy, group, subscriber, provider (NPI) and DEA numbers, a card's last four digits and security code, usernames that hold a digit, and licence numbers after "DL#";
+  - phone numbers written 1-800-123-4567 or 930.167.3943;
+  - dates of birth written month first ("DOB: March 15, 1980").
+- Switzerland: AHV / AVS numbers and company numbers (UID) by their check digit, health insurance card numbers, number plates, passport and identity card numbers after their label, addresses written street first ("Rue du Rhône 14, 1204 Genève"), post office boxes, "Frau Dr. Keller-Sutter", and sign-offs written with "ss" ("Freundliche Grüsse").
+- Ireland: Eircodes, addresses that end in a county or a Dublin district, number plates, driver numbers, and names such as Ó Briain and Ní Dhomhnaill.
+- Names with a capital inside are one name now: McCarthy, MacDonald, DeSantis, FitzGerald. Before, "Dear Mr McCarthy" was left alone.
+- Fixed: a sentence that opens with an everyday word no longer spoils the name after it. "Ask Fiona Smith about it." used to leave "Smith" behind, and "Call Jennifer Martinez" took "Call" as part of the name.
+- A name on the same line as a sign-off is found when it ends the line ("Regards, Niamh McCarthy").
+- About 130 Swiss and Irish first names and surnames added to the lists.
+- On the website: examples for Ireland and Switzerland, a card for the Swiss law (FADP), and the example buttons and laws show the USA first, then the rest in alphabetical order.
 - Every pattern and word list now lives in `rules.json`; the code no longer holds a second copy of any rule. What is found has not changed.
 - The two big detect files are split: names, addresses and shared parts each have their own file.
 - A shared file of values each check takes and refuses (`cases/checks.json`) holds the Python and JavaScript checks to the same answers.

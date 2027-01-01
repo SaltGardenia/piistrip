@@ -3366,5 +3366,825 @@
   "text": "Phone number: 12-34-56",
   "findings": [],
   "stripped": "Phone number: 12-34-56"
+ },
+ {
+  "text": "Social Security Number: XXX-XX-8726",
+  "findings": [
+   [
+    "us_ssn",
+    "XXX-XX-8726"
+   ]
+  ],
+  "stripped": "Social Security Number: [US SSN 1]"
+ },
+ {
+  "text": "Last four of SSN: 8726",
+  "findings": [
+   [
+    "us_ssn",
+    "8726"
+   ]
+  ],
+  "stripped": "Last four of SSN: [US SSN 1]"
+ },
+ {
+  "text": "ITIN 912-70-1234",
+  "findings": [
+   [
+    "tax_ref",
+    "912-70-1234"
+   ]
+  ],
+  "stripped": "ITIN [Tax number 1]"
+ },
+ {
+  "text": "Her ITIN is 912-70-1234.",
+  "findings": [
+   [
+    "tax_ref",
+    "912-70-1234"
+   ]
+  ],
+  "stripped": "Her ITIN is [Tax number 1]."
+ },
+ {
+  "text": "MBI: 1EG4TE5MK73",
+  "findings": [
+   [
+    "id",
+    "1EG4TE5MK73"
+   ]
+  ],
+  "stripped": "MBI: [ID number 1]"
+ },
+ {
+  "text": "NPI: 1234567893",
+  "findings": [
+   [
+    "id",
+    "1234567893"
+   ]
+  ],
+  "stripped": "NPI: [ID number 1]"
+ },
+ {
+  "text": "DEA number AB1234563",
+  "findings": [
+   [
+    "id",
+    "AB1234563"
+   ]
+  ],
+  "stripped": "DEA number [ID number 1]"
+ },
+ {
+  "text": "DL# D1234567",
+  "findings": [
+   [
+    "licence",
+    "D1234567"
+   ]
+  ],
+  "stripped": "DL# [Driving licence 1]"
+ },
+ {
+  "text": "DOB: March 15, 1980",
+  "findings": [
+   [
+    "dob",
+    "March 15, 1980"
+   ]
+  ],
+  "stripped": "DOB: [Date of birth 1]"
+ },
+ {
+  "text": "Born on January 5, 1980 in Ohio.",
+  "findings": [
+   [
+    "dob",
+    "January 5, 1980"
+   ]
+  ],
+  "stripped": "Born on [Date of birth 1] in Ohio."
+ },
+ {
+  "text": "Group number 0012345",
+  "findings": [
+   [
+    "id",
+    "0012345"
+   ]
+  ],
+  "stripped": "Group number [ID number 1]"
+ },
+ {
+  "text": "Policy number: POL-99812345",
+  "findings": [
+   [
+    "id",
+    "POL-99812345"
+   ]
+  ],
+  "stripped": "Policy number: [ID number 1]"
+ },
+ {
+  "text": "Medicaid ID 123456789A",
+  "findings": [
+   [
+    "id",
+    "123456789A"
+   ]
+  ],
+  "stripped": "Medicaid ID [ID number 1]"
+ },
+ {
+  "text": "Ship to 123 N Main St, Springfield, IL 62701.",
+  "findings": [
+   [
+    "address",
+    "123 N Main St, Springfield, IL 62701"
+   ]
+  ],
+  "stripped": "Ship to [Address 1]."
+ },
+ {
+  "text": "Our address is One Microsoft Way, Redmond, WA 98052.",
+  "findings": [
+   [
+    "address",
+    "One Microsoft Way, Redmond, WA 98052"
+   ]
+  ],
+  "stripped": "Our address is [Address 1]."
+ },
+ {
+  "text": "Route: 12345 US Highway 19 N, Clearwater, FL 33764",
+  "findings": [
+   [
+    "address",
+    "12345 US Highway 19 N, Clearwater, FL 33764"
+   ]
+  ],
+  "stripped": "Route: [Address 1]"
+ },
+ {
+  "text": "Rural Route 2 Box 152, Ames, IA 50010",
+  "findings": [
+   [
+    "address",
+    "Rural Route 2 Box 152, Ames, IA 50010"
+   ]
+  ],
+  "stripped": "[Address 1]"
+ },
+ {
+  "text": "Card ending in 4242, exp 04/28, CVV 123",
+  "findings": [
+   [
+    "card",
+    "4242"
+   ],
+   [
+    "card",
+    "123"
+   ]
+  ],
+  "stripped": "Card ending in [Card 1], exp 04/28, CVV [Card 2]"
+ },
+ {
+  "text": "Username: jsmith84",
+  "findings": [
+   [
+    "id",
+    "jsmith84"
+   ]
+  ],
+  "stripped": "Username: [ID number 1]"
+ },
+ {
+  "text": "Call 1-800-123-4567 for help.",
+  "findings": [
+   [
+    "phone",
+    "1-800-123-4567"
+   ]
+  ],
+  "stripped": "Call [Phone 1] for help."
+ },
+ {
+  "text": "Fax 930.167.3943 or 900.621.2361x036",
+  "findings": [
+   [
+    "phone",
+    "930.167.3943"
+   ],
+   [
+    "phone",
+    "900.621.2361x036"
+   ]
+  ],
+  "stripped": "Fax [Phone 1] or [Phone 2]"
+ },
+ {
+  "text": "Visit us at 622 Reese Overpass, Suite 183, to say hello.",
+  "findings": [
+   [
+    "address",
+    "622 Reese Overpass, Suite 183"
+   ]
+  ],
+  "stripped": "Visit us at [Address 1], to say hello."
+ },
+ {
+  "text": "Deliver to 775 Rodriguez Creek, Brittanyhaven.",
+  "findings": [
+   [
+    "address",
+    "775 Rodriguez Creek, Brittanyhaven"
+   ]
+  ],
+  "stripped": "Deliver to [Address 1]."
+ },
+ {
+  "text": "Write to PSC 1234, Box 5678, APO AE 09204",
+  "findings": [
+   [
+    "address",
+    "PSC 1234, Box 5678, APO AE 09204"
+   ]
+  ],
+  "stripped": "Write to [Address 1]"
+ },
+ {
+  "text": "Send it to 4100 County Road 12, Ames, IA 50010.",
+  "findings": [
+   [
+    "address",
+    "4100 County Road 12, Ames, IA 50010"
+   ]
+  ],
+  "stripped": "Send it to [Address 1]."
+ },
+ {
+  "text": "In 2024 Apple Ridge sold 300 homes.",
+  "findings": [],
+  "stripped": "In 2024 Apple Ridge sold 300 homes."
+ },
+ {
+  "text": "The 3 Day Pass costs $40.",
+  "findings": [],
+  "stripped": "The 3 Day Pass costs $40."
+ },
+ {
+  "text": "Username: required",
+  "findings": [],
+  "stripped": "Username: required"
+ },
+ {
+  "text": "The password field is ending in 2024.",
+  "findings": [],
+  "stripped": "The password field is ending in 2024."
+ },
+ {
+  "text": "Mastercard ending in 4242",
+  "findings": [
+   [
+    "card",
+    "4242"
+   ]
+  ],
+  "stripped": "Mastercard ending in [Card 1]"
+ },
+ {
+  "text": "Born on the 4th of July.",
+  "findings": [],
+  "stripped": "Born on the 4th of July."
+ },
+ {
+  "text": "Order 912-70-12345 shipped.",
+  "findings": [],
+  "stripped": "Order 912-70-12345 shipped."
+ },
+ {
+  "text": "Serial 1EG4TE5MK73X is a part number.",
+  "findings": [],
+  "stripped": "Serial 1EG4TE5MK73X is a part number."
+ },
+ {
+  "text": "Driver''s License: B32-6977-313-25",
+  "findings": [
+   [
+    "licence",
+    "B32-6977-313-25"
+   ]
+  ],
+  "stripped": "Driver''s License: [Driving licence 1]"
+ },
+ {
+  "text": "One Direction Road is a song title.",
+  "findings": [],
+  "stripped": "One Direction Road is a song title."
+ },
+ {
+  "text": "Group number 12",
+  "findings": [],
+  "stripped": "Group number 12"
+ },
+ {
+  "text": "USS Nimitz, FPO AP 96620",
+  "findings": [
+   [
+    "address",
+    "USS Nimitz, FPO AP 96620"
+   ]
+  ],
+  "stripped": "[Address 1]"
+ },
+ {
+  "text": "Build 12 of 2024 Summit sold out.",
+  "findings": [],
+  "stripped": "Build 12 of 2024 Summit sold out."
+ },
+ {
+  "text": "My SSN is 536-22-8726 and my ITIN is 912-70-1234.",
+  "findings": [
+   [
+    "us_ssn",
+    "536-22-8726"
+   ],
+   [
+    "tax_ref",
+    "912-70-1234"
+   ]
+  ],
+  "stripped": "My SSN is [US SSN 1] and my ITIN is [Tax number 1]."
+ },
+ {
+  "text": "ITIN 912 70 1234",
+  "findings": [
+   [
+    "tax_ref",
+    "912 70 1234"
+   ]
+  ],
+  "stripped": "ITIN [Tax number 1]"
+ },
+ {
+  "text": "Reach me at 930.167.3943 any time.",
+  "findings": [
+   [
+    "phone",
+    "930.167.3943"
+   ]
+  ],
+  "stripped": "Reach me at [Phone 1] any time."
+ },
+ {
+  "text": "ITIN: 912701234",
+  "findings": [
+   [
+    "tax_ref",
+    "912701234"
+   ]
+  ],
+  "stripped": "ITIN: [Tax number 1]"
+ },
+ {
+  "text": "Meine AHV-Nummer ist 756.9217.0769.85.",
+  "findings": [
+   [
+    "national_id",
+    "756.9217.0769.85"
+   ]
+  ],
+  "stripped": "Meine AHV-Nummer ist [National ID 1]."
+ },
+ {
+  "text": "N° AVS 7569217076985",
+  "findings": [
+   [
+    "national_id",
+    "7569217076985"
+   ]
+  ],
+  "stripped": "N° AVS [National ID 1]"
+ },
+ {
+  "text": "AHV-Nr. 756.1234.5678.90",
+  "findings": [
+   [
+    "national_id",
+    "756.1234.5678.90"
+   ]
+  ],
+  "stripped": "AHV-Nr. [National ID 1]"
+ },
+ {
+  "text": "Artikel 756.1234.5678.90 ist lieferbar.",
+  "findings": [],
+  "stripped": "Artikel 756.1234.5678.90 ist lieferbar."
+ },
+ {
+  "text": "MWST-Nr. CHE-116.281.710 MWST",
+  "findings": [
+   [
+    "vat",
+    "CHE-116.281.710 MWST"
+   ]
+  ],
+  "stripped": "MWST-Nr. [VAT number 1]"
+ },
+ {
+  "text": "Bestellung CHE-116.281.711 ist unterwegs.",
+  "findings": [],
+  "stripped": "Bestellung CHE-116.281.711 ist unterwegs."
+ },
+ {
+  "text": "Versichertenkarte 80756000080012345678",
+  "findings": [
+   [
+    "id",
+    "80756000080012345678"
+   ]
+  ],
+  "stripped": "Versichertenkarte [ID number 1]"
+ },
+ {
+  "text": "Rue du Rhône 14, 1204 Genève",
+  "findings": [
+   [
+    "address",
+    "Rue du Rhône 14, 1204 Genève"
+   ]
+  ],
+  "stripped": "[Address 1]"
+ },
+ {
+  "text": "Chemin des Vignes 7b, 1009 Pully",
+  "findings": [
+   [
+    "address",
+    "Chemin des Vignes 7b, 1009 Pully"
+   ]
+  ],
+  "stripped": "[Address 1]"
+ },
+ {
+  "text": "Postfach 1234, 3001 Bern",
+  "findings": [
+   [
+    "address",
+    "Postfach 1234, 3001 Bern"
+   ]
+  ],
+  "stripped": "[Address 1]"
+ },
+ {
+  "text": "Case postale 56, 1211 Genève 3",
+  "findings": [
+   [
+    "address",
+    "Case postale 56, 1211 Genève 3"
+   ]
+  ],
+  "stripped": "[Address 1]"
+ },
+ {
+  "text": "Passnummer: X1234567",
+  "findings": [
+   [
+    "passport",
+    "X1234567"
+   ]
+  ],
+  "stripped": "Passnummer: [Passport 1]"
+ },
+ {
+  "text": "Identitätskarte Nr. C1234567",
+  "findings": [
+   [
+    "id",
+    "C1234567"
+   ]
+  ],
+  "stripped": "Identitätskarte Nr. [ID number 1]"
+ },
+ {
+  "text": "Kontrollschild ZH 123456",
+  "findings": [
+   [
+    "vehicle",
+    "ZH 123456"
+   ]
+  ],
+  "stripped": "Kontrollschild [Vehicle 1]"
+ },
+ {
+  "text": "Das Auto ZH 123456 steht vor dem Haus.",
+  "findings": [
+   [
+    "vehicle",
+    "ZH 123456"
+   ]
+  ],
+  "stripped": "Das Auto [Vehicle 1] steht vor dem Haus."
+ },
+ {
+  "text": "Die AI 2025 Konferenz war in Bern.",
+  "findings": [],
+  "stripped": "Die AI 2025 Konferenz war in Bern."
+ },
+ {
+  "text": "Sehr geehrte Frau Dr. Keller-Sutter,",
+  "findings": [
+   [
+    "name",
+    "Keller-Sutter"
+   ]
+  ],
+  "stripped": "Sehr geehrte Frau Dr. [Name 1],"
+ },
+ {
+  "text": "Liebe Grüsse, Urs Bühlmann",
+  "findings": [
+   [
+    "name",
+    "Urs Bühlmann"
+   ]
+  ],
+  "stripped": "Liebe Grüsse, [Name 1]"
+ },
+ {
+  "text": "geb. 12.03.1985",
+  "findings": [
+   [
+    "dob",
+    "12.03.1985"
+   ]
+  ],
+  "stripped": "geb. [Date of birth 1]"
+ },
+ {
+  "text": "Natel: 078 765 43 21",
+  "findings": [
+   [
+    "phone",
+    "078 765 43 21"
+   ]
+  ],
+  "stripped": "Natel: [Phone 1]"
+ },
+ {
+  "text": "Eircode: D02 X285",
+  "findings": [
+   [
+    "postcode",
+    "D02 X285"
+   ]
+  ],
+  "stripped": "Eircode: [Postcode 1]"
+ },
+ {
+  "text": "Post it to A65 F4E2 please.",
+  "findings": [
+   [
+    "postcode",
+    "A65 F4E2"
+   ]
+  ],
+  "stripped": "Post it to [Postcode 1] please."
+ },
+ {
+  "text": "Room B12 2024 is booked.",
+  "findings": [],
+  "stripped": "Room B12 2024 is booked."
+ },
+ {
+  "text": "12 O'Connell Street, Dublin 2, D02 X285",
+  "findings": [
+   [
+    "address",
+    "12 O'Connell Street, Dublin 2, D02 X285"
+   ]
+  ],
+  "stripped": "[Address 1]"
+ },
+ {
+  "text": "Send it to 4 Main Street, Dungarvan, Co. Waterford, X35 Y654",
+  "findings": [
+   [
+    "address",
+    "4 Main Street, Dungarvan, Co. Waterford, X35 Y654"
+   ]
+  ],
+  "stripped": "Send it to [Address 1]"
+ },
+ {
+  "text": "The Mill, Ballina, Co. Mayo F26 D8R0",
+  "findings": [
+   [
+    "address",
+    "The Mill, Ballina, Co. Mayo F26 D8R0"
+   ]
+  ],
+  "stripped": "[Address 1]"
+ },
+ {
+  "text": "Driver number 123456789",
+  "findings": [
+   [
+    "licence",
+    "123456789"
+   ]
+  ],
+  "stripped": "Driver number [Driving licence 1]"
+ },
+ {
+  "text": "Reg: 231-D-12345",
+  "findings": [
+   [
+    "vehicle",
+    "231-D-12345"
+   ]
+  ],
+  "stripped": "Reg: [Vehicle 1]"
+ },
+ {
+  "text": "A chara, Pádraig Ó Murchú wrote to Aoife O'Sullivan.",
+  "findings": [
+   [
+    "name",
+    "Pádraig Ó Murchú"
+   ],
+   [
+    "name",
+    "Aoife O'Sullivan"
+   ]
+  ],
+  "stripped": "A chara, [Name 1] wrote to [Name 2]."
+ },
+ {
+  "text": "Regards, Niamh McCarthy",
+  "findings": [
+   [
+    "name",
+    "Niamh McCarthy"
+   ]
+  ],
+  "stripped": "Regards, [Name 1]"
+ },
+ {
+  "text": "Thanks, Will do.",
+  "findings": [],
+  "stripped": "Thanks, Will do."
+ },
+ {
+  "text": "Dear Mr McCarthy,",
+  "findings": [
+   [
+    "name",
+    "McCarthy"
+   ]
+  ],
+  "stripped": "Dear Mr [Name 1],"
+ },
+ {
+  "text": "Ask Fiona Smith about it.",
+  "findings": [
+   [
+    "name",
+    "Fiona Smith"
+   ]
+  ],
+  "stripped": "Ask [Name 1] about it."
+ },
+ {
+  "text": "Done. Call Thabo Mokoena today.",
+  "findings": [
+   [
+    "name",
+    "Thabo Mokoena"
+   ]
+  ],
+  "stripped": "Done. Call [Name 1] today."
+ },
+ {
+  "text": "Tell Mary McAleese we said hello.",
+  "findings": [
+   [
+    "name",
+    "Mary McAleese"
+   ]
+  ],
+  "stripped": "Tell [Name 1] we said hello."
+ },
+ {
+  "text": "Ask Finance Team about it.",
+  "findings": [],
+  "stripped": "Ask Finance Team about it."
+ },
+ {
+  "text": "Dear Siobhán Ní Bhriain,",
+  "findings": [
+   [
+    "name",
+    "Siobhán Ní Bhriain"
+   ]
+  ],
+  "stripped": "Dear [Name 1],"
+ },
+ {
+  "text": "Mark Thabo Mokoena signed it.",
+  "findings": [
+   [
+    "name",
+    "Mark Thabo Mokoena"
+   ]
+  ],
+  "stripped": "[Name 1] signed it."
+ },
+ {
+  "text": "Room D12 2024 is booked.",
+  "findings": [],
+  "stripped": "Room D12 2024 is booked."
+ },
+ {
+  "text": "Best, Sam",
+  "findings": [
+   [
+    "name",
+    "Sam"
+   ]
+  ],
+  "stripped": "Best, [Name 1]"
+ },
+ {
+  "text": "Karte 80756000080012345678 ist gültig.",
+  "findings": [
+   [
+    "id",
+    "80756000080012345678"
+   ]
+  ],
+  "stripped": "Karte [ID number 1] ist gültig."
+ },
+ {
+  "text": "Natel: 78 765 43 21",
+  "findings": [
+   [
+    "phone",
+    "78 765 43 21"
+   ]
+  ],
+  "stripped": "Natel: [Phone 1]"
+ },
+ {
+  "text": "Die Nummer 756.9217.0769.85.",
+  "findings": [
+   [
+    "national_id",
+    "756.9217.0769.85"
+   ]
+  ],
+  "stripped": "Die Nummer [National ID 1]."
+ },
+ {
+  "text": "Seán Ó Briain and Máire Ní Dhomhnaill were there.",
+  "findings": [
+   [
+    "name",
+    "Seán Ó Briain"
+   ],
+   [
+    "name",
+    "Máire Ní Dhomhnaill"
+   ]
+  ],
+  "stripped": "[Name 1] and [Name 2] were there."
+ },
+ {
+  "text": "M. Ó Briain called.",
+  "findings": [
+   [
+    "name",
+    "M. Ó Briain"
+   ]
+  ],
+  "stripped": "[Name 1] called."
+ },
+ {
+  "text": "Dental Care Details are below.",
+  "findings": [],
+  "stripped": "Dental Care Details are below."
+ },
+ {
+  "text": "Bitte die Transaktionshistorie Ihres Kontos überprüfen.",
+  "findings": [],
+  "stripped": "Bitte die Transaktionshistorie Ihres Kontos überprüfen."
+ },
+ {
+  "text": "Charity Registration Number: 111111",
+  "findings": [],
+  "stripped": "Charity Registration Number: 111111"
  }
 ]

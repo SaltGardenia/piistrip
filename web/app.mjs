@@ -374,7 +374,7 @@ function listCard(state, done) {
  */
 function addCard(state) {
 	const {doc} = state;
-	const text = /** @type {HTMLInputElement} */ (el(doc, 'input', {type: 'text', class: 'form-control', placeholder: 'Exactly as it is written, e.g. Thabo Mokoena', 'aria-label': 'The detail that was missed'}));
+	const text = /** @type {HTMLInputElement} */ (el(doc, 'input', {type: 'text', class: 'form-control', placeholder: 'Exactly as it is written, e.g. Jennifer Martinez', 'aria-label': 'The detail that was missed'}));
 	const kind = /** @type {HTMLSelectElement} */ (el(doc, 'select', {class: 'form-select', 'aria-label': 'What kind of detail'}, Object.entries(LABELS).map(([type, words]) => el(doc, 'option', {value: type}, [words]))));
 	const form = el(doc, 'form', {class: 'row g-2 align-items-center'}, [
 		el(doc, 'div', {class: 'col-md-6'}, [text]),

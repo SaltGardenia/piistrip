@@ -107,14 +107,14 @@ function loneNames(text) {
 
 /**
  * Names with nothing around them to say so: a run of capitalised words the
- * lists back up, "J. Botha", "JOHN SMITH" and "Smith, John".
+ * lists back up, "J. Miller", "JOHN SMITH" and "Smith, John".
  *
  * @param {string} text
  * @returns {Span[]}
  */
 function listedNames(text) {
 	return [
-		...spans(text, pattern('name_run')).flatMap(withoutTitles).filter((span) => isNameRun(span[2]) && !isPlace(text, span)),
+		...spans(text, pattern('name_run')).flatMap(withoutTitles).map(withoutLeadWord).filter((span) => isNameRun(span[2]) && !isPlace(text, span)),
 		...spans(text, pattern('name_initials')).filter(([, , run]) => isInitialledName(run)),
 		...spans(text, pattern('name_capitals')).filter(([, , run]) => isCapitalsName(run)),
 		...reversedSpans(text).filter(([, , run]) => isReversedName(run)),
@@ -125,8 +125,8 @@ function listedNames(text) {
 const BEFORE = 200;
 
 /**
- * "Smith, John", but not inside a list of full names: "Sipho Dlamini, Sipho
- * Nkosi" has "Dlamini, Sipho" in it. The "no capitalised word just before"
+ * "Smith, John", but not inside a list of full names: "Emily Johnson, Emily
+ * Davis" has "Johnson, Emily" in it. The "no capitalised word just before"
  * rule is checked here, one start at a time, because Python cannot write it
  * inside the pattern.
  *
@@ -215,8 +215,25 @@ function trimName(run) {
 }
 
 /**
+ * A run without a first word that is no first name, when the rest opens
+ * with a sure first name: "Ask Fiona Smith" → "Fiona Smith". A sentence often opens with a
+ * capitalised everyday word. Without this the run fails as a whole and only
+ * "Fiona" is taken, which leaves "Smith".
+ *
+ * @param {Span} span
+ * @returns {Span}
+ */
+function withoutLeadWord(span) {
+	const [start, end, run] = span;
+	const m = /^(\p{Lu}\p{Ll}+)\s+(?=\S+\s+\S)/u.exec(run);
+	if (!m || nameKind(m[1] ?? '').first) return span;
+	const rest = run.slice(m[0].length);
+	return sureFirst(rest.split(/\s+/u)[0]) && isNameRun(rest) ? [start + m[0].length, end, rest] : span;
+}
+
+/**
  * A run of capitalised words cut where a word is no name ("Sales Director
- * Chukwuemeka Adebayo" → "Chukwuemeka Adebayo"), each piece kept with
+ * Jennifer Martinez" → "Jennifer Martinez"), each piece kept with
  * where it starts.
  *
  * @param {Span} span
@@ -267,7 +284,7 @@ const likelySurname = (word) => word !== undefined && known(word) && nameLikenes
 const hasSureName = (run) => nameWords(run).some((w) => sureFirst(w) || sureSurname(w));
 
 /**
- * "Thabo Mokoena", "Mark Botha", "Oyelaran Dlamini": a first name the
+ * "Jennifer Martinez", "Mark Johnson", "Oyelaran Johnson": a first name the
  * lists are sure of, or a weaker one (an everyday word, or no list has it
  * but it looks like a name) with a surname the lists are sure of.
  *
@@ -283,7 +300,7 @@ function isNameRun(run) {
 	return sureSurname(last) && nameLikeness(first) >= 0.7;
 }
 
-/** "J. Botha", "J.P. van der Merwe": initials, then a surname, or "van der", "de" and a capitalised word. @param {string} run */
+/** "J. Miller", "J.P. de la Cruz": initials, then a surname, or "van der", "de" and a capitalised word. @param {string} run */
 function isInitialledName(run) {
 	return sureSurname(nameWords(run).pop()) || run.split(/\s+/).some((w) => tester('particle_word').test(w));
 }

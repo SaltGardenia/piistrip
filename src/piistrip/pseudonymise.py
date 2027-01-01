@@ -37,7 +37,7 @@ from ._base import LABELS, Finding
 class Entity:
     """One detail found: a person's name, an address, an ID number.
 
-    `values` are the ways it is written ("+27 82 555 1234", "082 555 1234").
+    `values` are the ways it is written ("(312) 555-0180", "312-555-0180").
     Set `accepted` to False to leave it in the text as it is.
     """
 
@@ -83,7 +83,7 @@ def _phone_key(v: str) -> str:
 
 
 def _name_key(v: str) -> str:
-    # "Dlamini, Sipho" is "Sipho Dlamini".
+    # "Martinez, Jennifer" is "Jennifer Martinez".
     parts = v.split(",")
     ordered = parts[1] + " " + parts[0] if len(parts) == 2 and trim(parts[1]) else v
     return _loose_key(ordered)

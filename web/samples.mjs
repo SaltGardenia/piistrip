@@ -159,13 +159,58 @@ function developer(r) {
 	].join('\n');
 }
 
-/** The examples, in the order their buttons are shown. */
+/** @param {Random} r */
+function ireland(r) {
+	const first = pick(r, ['Aoife', 'Conor', 'Niamh', 'Seán', 'Ciara', 'Eoin', 'Siobhán', 'Declan']);
+	const last = pick(r, ['Murphy', "O'Brien", 'Gallagher', 'McCarthy', 'Byrne', 'Walsh', "O'Sullivan", 'Doyle']);
+	const [town, county, key] = pick(r, [['Dungarvan', 'Waterford', 'X35'], ['Ballina', 'Mayo', 'F26'], ['Tralee', 'Kerry', 'V92'], ['Navan', 'Meath', 'C15'], ['Ennis', 'Clare', 'V95']]);
+	const street = pick(r, ['Main Street', 'Church Road', 'Bridge Street', 'Abbey Road', 'Chapel Lane']);
+	const unique = `${pick(r, [...'ACDEFHKNPRTVWXY'])}${between(r, 0, 9)}${pick(r, [...'ACDEFHKNPRTVWXY'])}${between(r, 0, 9)}`;
+	const pps = valid(() => `${digits(r, 7)}${pick(r, [...'ABCDEFGHIJKLMNOPQRSTUVW'])}`, /** @type {(v: string) => boolean} */ (CHECKS.ie_pps));
+	const account = `AIBK9311${digits(r, 2)}${digits(r, 8)}`;
+	const signer = `${pick(r, ['Fiona', 'Pádraig', 'Orla', 'Cormac'])} ${pick(r, ['Kavanagh', 'Nolan', 'Fitzgerald', 'Brennan'])}`;
+	return [
+		`Dear ${first} ${last},`,
+		'',
+		`Thank you for your claim. We have your PPS number as ${pps}.`,
+		`Our letters will go to ${between(r, 1, 90)} ${street}, ${town}, Co. ${county}, ${key} ${unique}.`,
+		`Payment goes to IBAN ${ibanFor('IE', account).replace(/(.{4})/g, '$1 ').trim()}. You can reach us on (01) 555 ${pad(between(r, 0, 9999), 4)} or 087 555 ${pad(between(r, 0, 9999), 4)}.`,
+		'',
+		'Kind regards,',
+		signer,
+	].join('\n');
+}
+
+/** @param {Random} r */
+function switzerland(r) {
+	const [title, first] = pick(r, [['Herr', 'Reto'], ['Herr', 'Urs'], ['Herr', 'Lukas'], ['Frau', 'Regula'], ['Frau', 'Sabine'], ['Frau', 'Nadine']]);
+	const last = pick(r, ['Müller', 'Brunner', 'Keller', 'Bühlmann', 'Zimmermann', 'Widmer', 'Steiner', 'Gerber']);
+	const [town, code] = pick(r, [['Zürich', '8001'], ['Bern', '3011'], ['Basel', '4051'], ['Luzern', '6003'], ['Winterthur', '8400']]);
+	const street = pick(r, ['Bahnhofstrasse', 'Seestrasse', 'Dorfstrasse', 'Kirchgasse', 'Lindenweg']);
+	const ahv = valid(() => `756.${digits(r, 4)}.${digits(r, 4)}.${digits(r, 2)}`, /** @type {(v: string) => boolean} */ (CHECKS.ch_ahv));
+	const account = `00762${digits(r, 12)}`;
+	const signer = `${pick(r, ['Andreas', 'Franziska', 'Stefan', 'Claudia'])} ${pick(r, ['Baumann', 'Huber', 'Meier', 'Moser'])}`;
+	return [
+		`Sehr geehrte${title === 'Herr' ? 'r' : ''} ${title} ${last}`,
+		'',
+		`Wir haben Ihre Anmeldung erhalten. Ihre AHV-Nummer lautet ${ahv}, geboren am ${pad(between(r, 1, 28))}.${pad(between(r, 1, 12))}.${between(r, 1955, 2001)}.`,
+		`Die Unterlagen gehen an ${first} ${last}, ${street} ${between(r, 1, 120)}, ${code} ${town}.`,
+		`Die Rückzahlung erfolgt auf IBAN ${ibanFor('CH', account).replace(/(.{4})/g, '$1 ').trim()}. Sie erreichen uns unter 044 555 ${digits(r, 2)} ${digits(r, 2)} oder +41 79 555 ${digits(r, 2)} ${digits(r, 2)}.`,
+		'',
+		'Freundliche Grüsse',
+		signer,
+	].join('\n');
+}
+
+/** The examples, in the order their buttons are shown: the USA first, then by name. */
 export const SAMPLES = /** @type {const} */ ({
 	usa: {label: 'USA', make: usa},
-	za: {label: 'South Africa', make: southAfrica},
-	uk: {label: 'UK', make: uk},
-	eu: {label: 'Europe', make: europe},
 	dev: {label: 'Developer log', make: developer},
+	eu: {label: 'Europe', make: europe},
+	ie: {label: 'Ireland', make: ireland},
+	za: {label: 'South Africa', make: southAfrica},
+	ch: {label: 'Switzerland', make: switzerland},
+	uk: {label: 'UK', make: uk},
 });
 
 /**

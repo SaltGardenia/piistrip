@@ -10,4 +10,4 @@ piistrip itself is under the MIT licence (see `LICENSE`). The Python package use
 | [Lato](https://www.latofonts.com), Łukasz Dziedzic, through [Fontsource](https://fontsource.org) | The website's font | SIL Open Font License 1.1 |
 | [Tabler Icons](https://tabler.io/icons), Paweł Kuna | Six icons drawn into the website's page | MIT |
 
-The South African and UK names in `src/piistrip/names.json` were written for this project and are under the same MIT licence.
+The Irish, South African, Swiss and UK names in `src/piistrip/names.json` were written for this project and are under the same MIT licence.

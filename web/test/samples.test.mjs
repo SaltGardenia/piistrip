@@ -26,6 +26,8 @@ const MUST_FIND = {
 	za: ['SA ID', 'Address', 'Bank account', 'Phone', 'Email', 'Name 2'],
 	uk: ['NHS number', 'UK NI number', 'Address', 'Sort code', 'Bank account', 'Phone 2', 'Name 2'],
 	eu: ['Tax number', 'IBAN', 'Address 3', 'Phone 2', 'National ID', 'Name 4'],
+	ie: ['National ID', 'Address', 'IBAN', 'Phone 2', 'Name 2'],
+	ch: ['National ID', 'Date of birth', 'Address', 'IBAN', 'Phone 2', 'Name 2'],
 	dev: ['Email', 'IP address 2', 'MAC address', 'Location', 'Secret 3'],
 };
 

@@ -99,10 +99,10 @@ def _lone_names(text: str) -> list[Span]:
 
 
 def _listed_names(text: str) -> list[Span]:
-    """Names with nothing around them to say so: "Thabo Mokoena", "J. Botha", "JOHN SMITH", "Smith, John"."""
+    """Names with nothing around them to say so: "Jennifer Martinez", "J. Miller", "JOHN SMITH", "Smith, John"."""
     out: list[Span] = []
     for span in spans(text, pattern("name_run")):
-        out.extend(s for s in _without_titles(span) if _is_name_run(s[2]) and not _is_place(text, s))
+        out.extend(s for s in map(_without_lead_word, _without_titles(span)) if _is_name_run(s[2]) and not _is_place(text, s))
     out.extend(s for s in spans(text, pattern("name_initials")) if _is_initialled_name(s[2]))
     out.extend(s for s in spans(text, pattern("name_capitals")) if _is_capitals_name(s[2]))
     out.extend(s for s in _reversed_spans(text) if _is_reversed_name(s[2]))
@@ -114,7 +114,7 @@ _BEFORE = 200
 
 
 def _reversed_spans(text: str) -> list[Span]:
-    """ "Smith, John", but not inside a list of full names: "Sipho Dlamini, Sipho Nkosi" has "Dlamini, Sipho" in it.
+    """ "Smith, John", but not inside a list of full names: "Emily Johnson, Emily Davis" has "Johnson, Emily" in it.
 
     Python's ``re`` has no look-behind of varying length, so the "no
     capitalised word just before" rule is checked here, one start at a time.
@@ -189,8 +189,22 @@ def _trim_name(run: str) -> Optional[str]:
 _NOT_SPACE = compile_js(r"\S+")
 
 
+def _without_lead_word(span: Span) -> Span:
+    """A run without a first word that is no first name, when the rest opens with a sure one: "Ask Fiona Smith" -> "Fiona Smith".
+
+    A sentence often opens with a capitalised everyday word. Without this
+    the run fails as a whole and only "Fiona" is taken, which leaves "Smith".
+    """
+    start, end, run = span
+    m = _LEAD_WORD.match(run)
+    if not m or name_kind(m.group(1)).first:
+        return span
+    rest = run[m.end() :]
+    return (start + m.end(), end, rest) if _sure_first(split_ws(rest)[0]) and _is_name_run(rest) else span
+
+
 def _without_titles(span: Span) -> list[Span]:
-    """A run cut where a word is no name ("Sales Director Chukwuemeka Adebayo" -> "Chukwuemeka Adebayo")."""
+    """A run cut where a word is no name ("Sales Director Jennifer Martinez" -> "Jennifer Martinez")."""
     start, _end, run = span
     out: list[Span] = []
     piece: list[tuple[int, str]] = []
@@ -256,7 +270,7 @@ def _has_sure_name(run: str) -> bool:
 
 
 def _is_name_run(run: str) -> bool:
-    """ "Thabo Mokoena", "Mark Botha", "Oyelaran Dlamini"."""
+    """ "Jennifer Martinez", "Mark Johnson", "Oyelaran Johnson"."""
     words = _name_words(run)
     if len(words) < 2:
         return False
@@ -271,7 +285,7 @@ def _is_name_run(run: str) -> bool:
 
 
 def _is_initialled_name(run: str) -> bool:
-    """ "J. Botha", "J.P. van der Merwe"."""
+    """ "J. Miller", "J.P. de la Cruz"."""
     words = _name_words(run)
     return _sure_surname(words[-1] if words else None) or any(pattern("particle_word").match(w) for w in split_ws(run))
 
@@ -283,6 +297,7 @@ def _is_capitals_name(run: str) -> bool:
 
 
 _COMMA_SPACE = compile_js(r",\s+")
+_LEAD_WORD = compile_js(r"^(\p{Lu}\p{Ll}+)\s+(?=\S+\s+\S)")
 
 
 def _is_reversed_name(run: str) -> bool:

@@ -28,7 +28,7 @@ import RULES from './rules.json' with { type: 'json' };
 
 /**
  * One detail found: a person's name, an address, an ID number. `values` are
- * the ways it is written ("+27 82 555 1234", "082 555 1234").
+ * the ways it is written ("(312) 555-0180", "312-555-0180").
  *
  * @typedef {{id: string, type: PiiType, key: string, values: string[], count: number, accepted: boolean, manual: boolean, cell?: boolean}} Entity
  */
@@ -76,7 +76,7 @@ const KEY_OF = {
 		if (d.startsWith('27') && d.length === 11) d = '0' + d.slice(2);
 		return d;
 	},
-	// "Dlamini, Sipho" is "Sipho Dlamini".
+	// "Martinez, Jennifer" is "Jennifer Martinez".
 	name: (v) => {
 		const [last, first, ...rest] = v.split(',');
 		return looseKey(first?.trim() && !rest.length ? first + ' ' + last : v);

@@ -1,0 +1,24 @@
+name: Something else is broken
+description: An error, a wrong restore, a problem with the website or a package.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not paste real personal details.** For a security problem, do not open an issue: see SECURITY.md.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to see it
+      description: The shortest text or code that shows it.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: "piistrip 0.2.1 on Python 3.12, or Chrome on piistrip.com"

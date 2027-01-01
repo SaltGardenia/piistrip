@@ -1,0 +1,33 @@
+name: Something was taken that is not personal
+description: An ordinary word or number became a label.
+labels: ["false alarm"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not paste real personal details.** A made-up line with the same shape is enough.
+  - type: textarea
+    id: text
+    attributes:
+      label: A line that shows it
+      placeholder: "Version 123.456.7890 is not out."
+    validations:
+      required: true
+  - type: input
+    id: got
+    attributes:
+      label: What did it become?
+      placeholder: "Version [Phone 1] is not out."
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did you use it?
+      options:
+        - piistrip.com
+        - Python package
+        - JavaScript package
+        - Claude skill
+    validations:
+      required: true

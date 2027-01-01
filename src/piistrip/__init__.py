@@ -4,11 +4,11 @@
 
     from piistrip import strip_text, restore_text
 
-    stripped = strip_text("Dear Thabo Mokoena, your ID number is 8001015009087.")
-    stripped.text   # 'Dear [Name 1], your ID number is [SA ID 1].'
+    stripped = strip_text("Dear Jennifer Martinez, your Social Security number is 536-22-8726.")
+    stripped.text   # 'Dear [Name 1], your Social Security number is [US SSN 1].'
     stripped.key    # keep this; never send it
 
-    restore_text("Thank you, [Name 1].", stripped.key).text   # 'Thank you, Thabo Mokoena.'
+    restore_text("Thank you, [Name 1].", stripped.key).text   # 'Thank you, Jennifer Martinez.'
 
 For a review step between finding and replacing, use find() and strip().
 

@@ -256,4 +256,17 @@ export const CHECKS = {
 		const d = digits(v);
 		return d.length === 9 && Number(d) > 0 && (weighted(d, [9, 8, 7, 6, 5, 4, 3, 2]) - Number(d[8])) % 11 === 0;
 	},
+
+	// Switzerland: the AHV / AVS number is 13 digits that start with 756 and end in an EAN-13 check digit.
+	ch_ahv: (v) => {
+		const d = digits(v);
+		return d.length === 13 && d.startsWith('756') && (10 - (weighted(d, [1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3]) % 10)) % 10 === Number(d[12]);
+	},
+
+	// Switzerland: a company number (UID) is nine digits; the last is 11 minus the weighted sum modulo 11.
+	ch_uid: (v) => {
+		const d = digits(v);
+		const check = d.length === 9 ? (11 - (weighted(d, [5, 4, 3, 2, 7, 6, 5, 4]) % 11)) % 11 : 10;
+		return check !== 10 && check === Number(d[8]);
+	},
 };

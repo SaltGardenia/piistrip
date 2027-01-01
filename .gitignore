@@ -17,3 +17,4 @@ web/engine/rules.json
 # copied in when the npm package is packed
 web/engine/LICENSE
 web/engine/NOTICE.md
+.coverage

@@ -9,7 +9,7 @@ npm install piistrip
 ```js
 import { stripText, restoreText } from 'piistrip';
 
-const stripped = await stripText('Dear Thabo Mokoena, your SSN 536-22-8726 is on file. Call (415) 555-0132.');
+const stripped = await stripText('Dear Jennifer Martinez, your SSN 536-22-8726 is on file. Call (415) 555-0132.');
 // stripped.text: "Dear [Name 1], your [US SSN 1] is on file. Call [Phone 1]."
 // stripped.key:  keep this; it is the only way back
 
@@ -24,7 +24,7 @@ const back = restoreText(answer, stripped.key);
 - **Works in the browser and in Node 20.10 or later.** The name lists (about 150 KB compressed) load on first use.
 - **The same rules as the Python package** (`pip install piistrip`): both are tested against one shared set of cases.
 
-It finds names, addresses, emails, phone numbers, card and bank numbers, ID and tax numbers of South Africa, the UK, the US and much of Europe, GPS coordinates, IP and MAC addresses, and passwords, API keys and tokens.
+It finds names, addresses, emails, phone numbers, card and bank numbers, ID and tax numbers of the US, much of Europe, Ireland, South Africa, Switzerland and the UK, GPS coordinates, IP and MAC addresses, and passwords, API keys and tokens.
 
 It does not find everything; no tool does. Read the stripped text before you send it. For a review step between finding and replacing, use `find()` and `strip()`.
 
