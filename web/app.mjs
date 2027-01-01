@@ -24,6 +24,8 @@
  */
 
 import 'bootstrap/dist/css/bootstrap.min.css';
+import '@fontsource/lato/latin-400.css';
+import '@fontsource/lato/latin-700.css';
 import './style.css';
 import { find, LABELS, loadNames, manualEntity, matchesIn, parseKey, restoreText, strip } from './engine/index.mjs';
 
