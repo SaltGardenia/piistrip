@@ -1,0 +1,20 @@
+{
+  "name": "piistrip",
+  "version": "0.2.0",
+  "description": "Take the personal details out of text, and put them back later from a key. No AI model, no other packages, and nothing is sent anywhere.",
+  "keywords": ["pii", "redaction", "pseudonymisation", "privacy", "gdpr", "popia", "ccpa", "hipaa", "anonymise", "llm", "secrets", "browser"],
+  "license": "MIT",
+  "author": "Capitol Hill Consulting (Proprietary) Limited (https://automize.co.za)",
+  "homepage": "https://piistrip.com",
+  "repository": {"type": "git", "url": "git+https://github.com/automize-co-za/piistrip.git", "directory": "web/engine"},
+  "bugs": "https://github.com/automize-co-za/piistrip/issues",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": {".": "./index.mjs", "./package.json": "./package.json"},
+  "files": ["*.mjs", "names.json", "rules.json", "README.md", "LICENSE", "NOTICE.md"],
+  "sideEffects": false,
+  "engines": {"node": ">=20.10"},
+  "scripts": {
+    "prepack": "node ../scripts/sync-data.mjs && cp ../../LICENSE ../../NOTICE.md ."
+  }
+}

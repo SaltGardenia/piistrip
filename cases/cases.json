@@ -1209,6 +1209,10 @@
   "text": "NHS number 943 476 5919, NI number QQ 12 34 56 C, sort code 12-34-56, account no 12345678.",
   "findings": [
    [
+    "phone",
+    "943 476 5919"
+   ],
+   [
     "sort_code",
     "12-34-56"
    ],
@@ -1217,7 +1221,7 @@
     "12345678"
    ]
   ],
-  "stripped": "NHS number 943 476 5919, NI number QQ 12 34 56 C, sort code [Sort code 1], account no [Bank account 1]."
+  "stripped": "NHS number [Phone 1], NI number QQ 12 34 56 C, sort code [Sort code 1], account no [Bank account 1]."
  },
  {
   "text": "My IBAN is GB82 WEST 1234 5698 7654 32 and my card is 4111 1111 1111 1111.",
@@ -1429,5 +1433,1334 @@
    ]
   ],
   "stripped": "Hello [Name 1], I am writing about 😀 emoji and the naïve café owner Søren Kierkegaard."
+ },
+ {
+  "text": "Dear Jennifer Martinez,\nYour Social Security number 536-22-8726 and EIN 12-3456789 are on file. Call (415) 555-0132 or 415-555-0198.\nAddress: 1600 Pennsylvania Ave NW, Washington, DC 20500. Driver's license D1234567 (CA). DOB 04/17/1985.\nSincerely,\nMichael O'Brien",
+  "findings": [
+   [
+    "name",
+    "Jennifer Martinez"
+   ],
+   [
+    "us_ssn",
+    "536-22-8726"
+   ],
+   [
+    "tax_ref",
+    "12-3456789"
+   ],
+   [
+    "phone",
+    "(415) 555-0132"
+   ],
+   [
+    "phone",
+    "415-555-0198"
+   ],
+   [
+    "address",
+    "1600 Pennsylvania Ave NW, Washington, DC 20500"
+   ],
+   [
+    "licence",
+    "D1234567"
+   ],
+   [
+    "dob",
+    "04/17/1985"
+   ],
+   [
+    "name",
+    "Michael O'Brien"
+   ]
+  ],
+  "stripped": "Dear [Name 1],\nYour Social Security number [US SSN 1] and EIN [Tax number 1] are on file. Call [Phone 1] or [Phone 2].\nAddress: [Address 1]. Driver's license [Driving licence 1] (CA). DOB [Date of birth 1].\nSincerely,\n[Name 2]"
+ },
+ {
+  "text": "Patient MRN 00482913, Medicare ID 1EG4-TE5-MK73, routing number 021000021, account 000123456789. Passport 548123456. ZIP 94107-1234. She lives at 742 Evergreen Terrace, Springfield, IL 62704 and works at 350 Fifth Ave, Suite 3300, New York, NY 10118.",
+  "findings": [
+   [
+    "id",
+    "00482913"
+   ],
+   [
+    "id",
+    "1EG4-TE5-MK73"
+   ],
+   [
+    "routing",
+    "021000021"
+   ],
+   [
+    "bank_account",
+    "000123456789"
+   ],
+   [
+    "passport",
+    "548123456"
+   ],
+   [
+    "postcode",
+    "94107-1234"
+   ],
+   [
+    "address",
+    "742 Evergreen Terrace, Springfield, IL 62704"
+   ],
+   [
+    "address",
+    "350 Fifth Ave, Suite 3300, New York, NY 10118"
+   ]
+  ],
+  "stripped": "Patient MRN [ID number 1], Medicare ID [ID number 2], routing number [Routing number 1], account [Bank account 1]. Passport [Passport 1]. ZIP [Postcode 1]. She lives at [Address 1] and works at [Address 2]."
+ },
+ {
+  "text": "Sehr geehrter Herr Müller,\nIhre Steuer-ID 86095742719 und IBAN DE89 3704 0044 0532 0130 00 liegen vor. Telefon +49 30 901820 oder 0171 2345678.\nAnschrift: Hauptstraße 12, 10115 Berlin. Geboren am 17.04.1985.\nMit freundlichen Grüßen\nAnna Schmidt",
+  "findings": [
+   [
+    "name",
+    "Müller"
+   ],
+   [
+    "tax_ref",
+    "86095742719"
+   ],
+   [
+    "iban",
+    "DE89 3704 0044 0532 0130 00"
+   ],
+   [
+    "phone",
+    "+49 30 901820"
+   ],
+   [
+    "phone",
+    "0171 2345678"
+   ],
+   [
+    "address",
+    "Hauptstraße 12, 10115 Berlin"
+   ],
+   [
+    "dob",
+    "17.04.1985"
+   ],
+   [
+    "name",
+    "Anna Schmidt"
+   ]
+  ],
+  "stripped": "Sehr geehrter Herr [Name 1],\nIhre Steuer-ID [Tax number 1] und IBAN [IBAN 1] liegen vor. Telefon [Phone 1] oder [Phone 2].\nAnschrift: [Address 1]. Geboren am [Date of birth 1].\nMit freundlichen Grüßen\n[Name 2]"
+ },
+ {
+  "text": "Frau Sabine Weber wohnt in der Goethestraße 7a, 80336 München. Ihr Führerschein B072RRE2I55 wurde geprüft.",
+  "findings": [
+   [
+    "name",
+    "Sabine Weber"
+   ],
+   [
+    "address",
+    "Goethestraße 7a, 80336 München"
+   ],
+   [
+    "licence",
+    "B072RRE2I55"
+   ]
+  ],
+  "stripped": "Frau [Name 1] wohnt in der [Address 1]. Ihr Führerschein [Driving licence 1] wurde geprüft."
+ },
+ {
+  "text": "Bonjour Madame Dupont,\nVotre numéro de sécurité sociale 2 85 04 75 116 005 86 est enregistré. Téléphone 06 12 34 56 78 ou +33 1 42 68 53 00.\nAdresse : 12 rue de la Paix, 75002 Paris.\nCordialement,\nJean-Luc Moreau",
+  "findings": [
+   [
+    "name",
+    "Dupont"
+   ],
+   [
+    "national_id",
+    "2 85 04 75 116 005 86"
+   ],
+   [
+    "phone",
+    "06 12 34 56 78"
+   ],
+   [
+    "phone",
+    "+33 1 42 68 53 00"
+   ],
+   [
+    "address",
+    "12 rue de la Paix, 75002 Paris"
+   ],
+   [
+    "name",
+    "Jean-Luc Moreau"
+   ]
+  ],
+  "stripped": "Bonjour Madame [Name 1],\nVotre numéro de sécurité sociale [National ID 1] est enregistré. Téléphone [Phone 1] ou [Phone 2].\nAdresse : [Address 1].\nCordialement,\n[Name 2]"
+ },
+ {
+  "text": "Estimado Sr. García López,\nSu DNI 12345678Z y NIE X1234567L constan en el expediente. Teléfono +34 612 345 678.\nDirección: Calle Mayor 5, 28013 Madrid.\nAtentamente,\nMaría Fernández",
+  "findings": [
+   [
+    "name",
+    "García López"
+   ],
+   [
+    "national_id",
+    "12345678Z"
+   ],
+   [
+    "national_id",
+    "X1234567L"
+   ],
+   [
+    "phone",
+    "+34 612 345 678"
+   ],
+   [
+    "address",
+    "Calle Mayor 5, 28013 Madrid"
+   ],
+   [
+    "name",
+    "María Fernández"
+   ]
+  ],
+  "stripped": "Estimado Sr. [Name 1],\nSu DNI [National ID 1] y NIE [National ID 2] constan en el expediente. Teléfono [Phone 1].\nDirección: [Address 1].\nAtentamente,\n[Name 2]"
+ },
+ {
+  "text": "Gentile Signora Rossi, il suo codice fiscale è RSSMRA85T10A562S. Abita in Via Roma 10, 00184 Roma.\nGeachte mevrouw De Vries, uw BSN 111222333 is bekend. Adres: Kerkstraat 12, 1012 AB Amsterdam.\nMet vriendelijke groet,\nJan Jansen",
+  "findings": [
+   [
+    "name",
+    "Rossi"
+   ],
+   [
+    "national_id",
+    "RSSMRA85T10A562S"
+   ],
+   [
+    "address",
+    "Via Roma 10, 00184 Roma"
+   ],
+   [
+    "name",
+    "De Vries"
+   ],
+   [
+    "national_id",
+    "111222333"
+   ],
+   [
+    "address",
+    "Kerkstraat 12, 1012 AB Amsterdam"
+   ],
+   [
+    "name",
+    "Jan Jansen"
+   ]
+  ],
+  "stripped": "Gentile Signora [Name 1], il suo codice fiscale è [National ID 1]. Abita in [Address 1].\nGeachte mevrouw [Name 2], uw BSN [National ID 2] is bekend. Adres: [Address 2].\nMet vriendelijke groet,\n[Name 3]"
+ },
+ {
+  "text": "PESEL 44051401359. Personnummer 811228-9874. CPR 010203-1234. Irish PPS 1234567T. Belgian 85.07.30-033.28. VAT DE123456789, NL123456789B01, FR12345678901.",
+  "findings": [
+   [
+    "national_id",
+    "44051401359"
+   ],
+   [
+    "national_id",
+    "811228-9874"
+   ],
+   [
+    "national_id",
+    "010203-1234"
+   ],
+   [
+    "national_id",
+    "1234567T"
+   ],
+   [
+    "national_id",
+    "85.07.30-033.28"
+   ],
+   [
+    "vat",
+    "DE123456789"
+   ],
+   [
+    "vat",
+    "NL123456789B01"
+   ],
+   [
+    "vat",
+    "FR12345678901"
+   ]
+  ],
+  "stripped": "PESEL [National ID 1]. Personnummer [National ID 2]. CPR [National ID 3]. Irish PPS [National ID 4]. Belgian [National ID 5]. VAT [VAT number 1], [VAT number 2], [VAT number 3]."
+ },
+ {
+  "text": "Dear Mrs Patel,\nNI number AB 12 34 56 C, NHS number 401 023 2137, UTR 12345 67890, driving licence MORGA657054SM9IJ, passport 533380004.\n10 Downing Street, London SW1A 2AA. Tel 020 7946 0958 or +44 7700 900123. Sort code 20-00-00, account 55779911.\nYours sincerely,\nOliver Bennett",
+  "findings": [
+   [
+    "name",
+    "Patel"
+   ],
+   [
+    "uk_ni",
+    "AB 12 34 56 C"
+   ],
+   [
+    "nhs",
+    "401 023 2137"
+   ],
+   [
+    "tax_ref",
+    "12345 67890"
+   ],
+   [
+    "licence",
+    "MORGA657054SM9IJ"
+   ],
+   [
+    "passport",
+    "533380004"
+   ],
+   [
+    "address",
+    "10 Downing Street, London SW1A 2AA"
+   ],
+   [
+    "phone",
+    "020 7946 0958"
+   ],
+   [
+    "phone",
+    "+44 7700 900123"
+   ],
+   [
+    "sort_code",
+    "20-00-00"
+   ],
+   [
+    "bank_account",
+    "55779911"
+   ],
+   [
+    "name",
+    "Oliver Bennett"
+   ]
+  ],
+  "stripped": "Dear Mrs [Name 1],\nNI number [UK NI number 1], NHS number [NHS number 1], UTR [Tax number 1], driving licence [Driving licence 1], passport [Passport 1].\n[Address 1]. Tel [Phone 1] or [Phone 2]. Sort code [Sort code 1], account [Bank account 1].\nYours sincerely,\n[Name 2]"
+ },
+ {
+  "text": "User jdoe logged in from 2001:0db8:85a3::8a2e:0370:7334 and 10.0.0.12, MAC 00:1B:44:11:3A:B7 at 12:30:45. API key sk-live-4f9a8b7c6d5e4f3a2b1c. password: hunter2! token=abcdefgh12345678 AWS AKIAIOSFODNN7EXAMPLE. postgres://admin:s3cretPw@db.example.com/app. Authorization: Bearer abcdef0123456789abcdef. std::string a::b; password: required",
+  "findings": [
+   [
+    "ip",
+    "2001:0db8:85a3::8a2e:0370:7334"
+   ],
+   [
+    "ip",
+    "10.0.0.12"
+   ],
+   [
+    "mac",
+    "00:1B:44:11:3A:B7"
+   ],
+   [
+    "secret",
+    "sk-live-4f9a8b7c6d5e4f3a2b1c"
+   ],
+   [
+    "secret",
+    "hunter2!"
+   ],
+   [
+    "secret",
+    "abcdefgh12345678"
+   ],
+   [
+    "secret",
+    "AKIAIOSFODNN7EXAMPLE"
+   ],
+   [
+    "secret",
+    "admin:s3cretPw"
+   ],
+   [
+    "secret",
+    "abcdef0123456789abcdef"
+   ]
+  ],
+  "stripped": "User jdoe logged in from [IP address 1] and [IP address 2], MAC [MAC address 1] at 12:30:45. API key [Secret 1]. password: [Secret 2] token=[Secret 3] AWS [Secret 4]. postgres://[Secret 5]@db.example.com/app. Authorization: Bearer [Secret 6]. std::string a::b; password: required"
+ },
+ {
+  "text": "Meet at -33.9249, 18.4241 or 51.5034° N, 0.1276° W. DMS 51°30'12.2\"N 0°07'39.4\"W. geo:48.8584,2.2945. Latitude: 40.7128 Longitude: -74.0060. Prices 1.250, 2.500 and ratio 0.75, 1.25.",
+  "findings": [
+   [
+    "gps",
+    "-33.9249, 18.4241"
+   ],
+   [
+    "gps",
+    "51.5034° N, 0.1276° W"
+   ],
+   [
+    "gps",
+    "51°30'12.2\"N 0°07'39.4\"W"
+   ],
+   [
+    "gps",
+    "geo:48.8584,2.2945"
+   ],
+   [
+    "gps",
+    "40.7128"
+   ],
+   [
+    "gps",
+    "-74.0060"
+   ]
+  ],
+  "stripped": "Meet at [Location 1] or [Location 2]. DMS [Location 3]. [Location 4]. Latitude: [Location 5] Longitude: [Location 6]. Prices 1.250, 2.500 and ratio 0.75, 1.25."
+ },
+ {
+  "text": "The Finance Team met on Monday to review the Quarterly Report. Invoice 2026-00123 for R1,250.00 is due 12/05/2026. Order 12345678 shipped at 10:30. Version 1.2.3.4 build 20261231. Call centre hours 08:00-17:00. Ref 100-20-3000x.",
+  "findings": [
+   [
+    "ip",
+    "1.2.3.4"
+   ]
+  ],
+  "stripped": "The Finance Team met on Monday to review the Quarterly Report. Invoice 2026-00123 for R1,250.00 is due 12/05/2026. Order 12345678 shipped at 10:30. Version [IP address 1] build 20261231. Call centre hours 08:00-17:00. Ref 100-20-3000x."
+ },
+ {
+  "text": "SSN 536-22-8726 is on file.",
+  "findings": [
+   [
+    "us_ssn",
+    "536-22-8726"
+   ]
+  ],
+  "stripped": "SSN [US SSN 1] is on file."
+ },
+ {
+  "text": "Her social security number is 536228726.",
+  "findings": [
+   [
+    "us_ssn",
+    "536228726"
+   ]
+  ],
+  "stripped": "Her social security number is [US SSN 1]."
+ },
+ {
+  "text": "Call 415-555-0198 today.",
+  "findings": [
+   [
+    "phone",
+    "415-555-0198"
+   ]
+  ],
+  "stripped": "Call [Phone 1] today."
+ },
+ {
+  "text": "Call (415) 555-0132 or +1 415 555 0132.",
+  "findings": [
+   [
+    "phone",
+    "(415) 555-0132"
+   ],
+   [
+    "phone",
+    "+1 415 555 0132"
+   ]
+  ],
+  "stripped": "Call [Phone 1] or [Phone 2]."
+ },
+ {
+  "text": "Phone 415.555.0198 ext 12.",
+  "findings": [
+   [
+    "phone",
+    "415.555.0198 ext 12"
+   ]
+  ],
+  "stripped": "Phone [Phone 1]."
+ },
+ {
+  "text": "The score was 123-456-7890.",
+  "findings": [],
+  "stripped": "The score was 123-456-7890."
+ },
+ {
+  "text": "Ship to 742 Evergreen Terrace, Springfield, IL 62704.",
+  "findings": [
+   [
+    "address",
+    "742 Evergreen Terrace, Springfield, IL 62704"
+   ]
+  ],
+  "stripped": "Ship to [Address 1]."
+ },
+ {
+  "text": "Mail it to Austin, TX 78701-4321 please.",
+  "findings": [
+   [
+    "postcode",
+    "78701-4321"
+   ]
+  ],
+  "stripped": "Mail it to Austin, TX [Postcode 1] please."
+ },
+ {
+  "text": "ZIP code: 90210",
+  "findings": [
+   [
+    "postcode",
+    "90210"
+   ]
+  ],
+  "stripped": "ZIP code: [Postcode 1]"
+ },
+ {
+  "text": "There were 90210 visitors.",
+  "findings": [],
+  "stripped": "There were 90210 visitors."
+ },
+ {
+  "text": "EIN 12-3456789.",
+  "findings": [
+   [
+    "tax_ref",
+    "12-3456789"
+   ]
+  ],
+  "stripped": "EIN [Tax number 1]."
+ },
+ {
+  "text": "Routing number 021000021, account 000123456789.",
+  "findings": [
+   [
+    "routing",
+    "021000021"
+   ],
+   [
+    "bank_account",
+    "000123456789"
+   ]
+  ],
+  "stripped": "Routing number [Routing number 1], account [Bank account 1]."
+ },
+ {
+  "text": "Routing number 123456789 is not valid.",
+  "findings": [],
+  "stripped": "Routing number 123456789 is not valid."
+ },
+ {
+  "text": "Driver's license: D1234567",
+  "findings": [
+   [
+    "licence",
+    "D1234567"
+   ]
+  ],
+  "stripped": "Driver's license: [Driving licence 1]"
+ },
+ {
+  "text": "Driving licence MORGA657054SM9IJ.",
+  "findings": [
+   [
+    "licence",
+    "MORGA657054SM9IJ"
+   ]
+  ],
+  "stripped": "Driving licence [Driving licence 1]."
+ },
+ {
+  "text": "Please renew your driving licence today.",
+  "findings": [],
+  "stripped": "Please renew your driving licence today."
+ },
+ {
+  "text": "MRN: 00482913",
+  "findings": [
+   [
+    "id",
+    "00482913"
+   ]
+  ],
+  "stripped": "MRN: [ID number 1]"
+ },
+ {
+  "text": "Member ID ABC-123456",
+  "findings": [
+   [
+    "id",
+    "ABC-123456"
+   ]
+  ],
+  "stripped": "Member ID [ID number 1]"
+ },
+ {
+  "text": "Pin at -33.9249, 18.4241.",
+  "findings": [
+   [
+    "gps",
+    "-33.9249, 18.4241"
+   ]
+  ],
+  "stripped": "Pin at [Location 1]."
+ },
+ {
+  "text": "It is at 51.5034° N, 0.1276° W.",
+  "findings": [
+   [
+    "gps",
+    "51.5034° N, 0.1276° W"
+   ]
+  ],
+  "stripped": "It is at [Location 1]."
+ },
+ {
+  "text": "Site: 40°26'46\"N 79°58'56\"W",
+  "findings": [
+   [
+    "gps",
+    "40°26'46\"N 79°58'56\"W"
+   ]
+  ],
+  "stripped": "Site: [Location 1]"
+ },
+ {
+  "text": "Open geo:48.8584,2.2945 in maps.",
+  "findings": [
+   [
+    "gps",
+    "geo:48.8584,2.2945"
+   ]
+  ],
+  "stripped": "Open [Location 1] in maps."
+ },
+ {
+  "text": "lat: 40.7128, lng: -74.0060",
+  "findings": [
+   [
+    "gps",
+    "40.7128"
+   ],
+   [
+    "gps",
+    "-74.0060"
+   ]
+  ],
+  "stripped": "lat: [Location 1], lng: [Location 2]"
+ },
+ {
+  "text": "Prices 1.250, 2.500 per unit.",
+  "findings": [],
+  "stripped": "Prices 1.250, 2.500 per unit."
+ },
+ {
+  "text": "Ratio 0.75, 1.25 this week.",
+  "findings": [],
+  "stripped": "Ratio 0.75, 1.25 this week."
+ },
+ {
+  "text": "Values 91.1234, 18.4241 are out of range.",
+  "findings": [],
+  "stripped": "Values 91.1234, 18.4241 are out of range."
+ },
+ {
+  "text": "API key sk-live-4f9a8b7c6d5e4f3a2b1c",
+  "findings": [
+   [
+    "secret",
+    "sk-live-4f9a8b7c6d5e4f3a2b1c"
+   ]
+  ],
+  "stripped": "API key [Secret 1]"
+ },
+ {
+  "text": "Use ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789 to push.",
+  "findings": [
+   [
+    "secret",
+    "ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789"
+   ]
+  ],
+  "stripped": "Use [Secret 1] to push."
+ },
+ {
+  "text": "AWS key AKIAIOSFODNN7EXAMPLE.",
+  "findings": [
+   [
+    "secret",
+    "AKIAIOSFODNN7EXAMPLE"
+   ]
+  ],
+  "stripped": "AWS key [Secret 1]."
+ },
+ {
+  "text": "password: hunter2!",
+  "findings": [
+   [
+    "secret",
+    "hunter2!"
+   ]
+  ],
+  "stripped": "password: [Secret 1]"
+ },
+ {
+  "text": "password: required",
+  "findings": [],
+  "stripped": "password: required"
+ },
+ {
+  "text": "PASSWORD=${DB_PASSWORD}",
+  "findings": [],
+  "stripped": "PASSWORD=${DB_PASSWORD}"
+ },
+ {
+  "text": "api_key = \"a8f5f167f44f4964e6c998dee827110c\"",
+  "findings": [
+   [
+    "secret",
+    "a8f5f167f44f4964e6c998dee827110c"
+   ]
+  ],
+  "stripped": "api_key = \"[Secret 1]\""
+ },
+ {
+  "text": "Authorization: Bearer abcdef0123456789abcdef",
+  "findings": [
+   [
+    "secret",
+    "abcdef0123456789abcdef"
+   ]
+  ],
+  "stripped": "Authorization: Bearer [Secret 1]"
+ },
+ {
+  "text": "postgres://admin:s3cretPw@db.example.com/app",
+  "findings": [
+   [
+    "secret",
+    "admin:s3cretPw"
+   ]
+  ],
+  "stripped": "postgres://[Secret 1]@db.example.com/app"
+ },
+ {
+  "text": "token eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U end",
+  "findings": [
+   [
+    "secret",
+    "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U"
+   ]
+  ],
+  "stripped": "token [Secret 1] end"
+ },
+ {
+  "text": "-----BEGIN RSA PRIVATE KEY-----\nMIIBOgIBAAJBAKj34GkxFhD90vcNLYLInFEX6Ppy1tPf\n-----END RSA PRIVATE KEY-----",
+  "findings": [
+   [
+    "secret",
+    "-----BEGIN RSA PRIVATE KEY-----\nMIIBOgIBAAJBAKj34GkxFhD90vcNLYLInFEX6Ppy1tPf\n-----END RSA PRIVATE KEY-----"
+   ]
+  ],
+  "stripped": "[Secret 1]"
+ },
+ {
+  "text": "The secret to good bread is time.",
+  "findings": [],
+  "stripped": "The secret to good bread is time."
+ },
+ {
+  "text": "From 2001:0db8:85a3::8a2e:0370:7334 today.",
+  "findings": [
+   [
+    "ip",
+    "2001:0db8:85a3::8a2e:0370:7334"
+   ]
+  ],
+  "stripped": "From [IP address 1] today."
+ },
+ {
+  "text": "Server fe80::1 and 2001:db8:0:0:0:0:2:1 answered.",
+  "findings": [
+   [
+    "ip",
+    "fe80::1"
+   ],
+   [
+    "ip",
+    "2001:db8:0:0:0:0:2:1"
+   ]
+  ],
+  "stripped": "Server [IP address 1] and [IP address 2] answered."
+ },
+ {
+  "text": "std::string a::b; at 12:30:45",
+  "findings": [],
+  "stripped": "std::string a::b; at 12:30:45"
+ },
+ {
+  "text": "MAC 00:1B:44:11:3A:B7",
+  "findings": [
+   [
+    "mac",
+    "00:1B:44:11:3A:B7"
+   ]
+  ],
+  "stripped": "MAC [MAC address 1]"
+ },
+ {
+  "text": "MAC 00-1b-44-11-3a-b7 seen.",
+  "findings": [
+   [
+    "mac",
+    "00-1b-44-11-3a-b7"
+   ]
+  ],
+  "stripped": "MAC [MAC address 1] seen."
+ },
+ {
+  "text": "Sehr geehrter Herr Müller,\nIhre Steuer wurde berechnet.",
+  "findings": [
+   [
+    "name",
+    "Müller"
+   ]
+  ],
+  "stripped": "Sehr geehrter Herr [Name 1],\nIhre Steuer wurde berechnet."
+ },
+ {
+  "text": "Sehr geehrte Frau Schneider, vielen Dank.",
+  "findings": [
+   [
+    "name",
+    "Schneider"
+   ]
+  ],
+  "stripped": "Sehr geehrte Frau [Name 1], vielen Dank."
+ },
+ {
+  "text": "Steuer-ID 86095742719.",
+  "findings": [
+   [
+    "tax_ref",
+    "86095742719"
+   ]
+  ],
+  "stripped": "Steuer-ID [Tax number 1]."
+ },
+ {
+  "text": "Steuer-ID 86095742718.",
+  "findings": [
+   [
+    "tax_ref",
+    "86095742718"
+   ]
+  ],
+  "stripped": "Steuer-ID [Tax number 1]."
+ },
+ {
+  "text": "Wohnhaft in der Hauptstraße 12, 10115 Berlin.",
+  "findings": [
+   [
+    "address",
+    "Hauptstraße 12, 10115 Berlin"
+   ]
+  ],
+  "stripped": "Wohnhaft in der [Address 1]."
+ },
+ {
+  "text": "Geburtsdatum: 17.04.1985",
+  "findings": [
+   [
+    "dob",
+    "17.04.1985"
+   ]
+  ],
+  "stripped": "Geburtsdatum: [Date of birth 1]"
+ },
+ {
+  "text": "Bonjour Madame Dupont, votre dossier est prêt.",
+  "findings": [
+   [
+    "name",
+    "Dupont"
+   ]
+  ],
+  "stripped": "Bonjour Madame [Name 1], votre dossier est prêt."
+ },
+ {
+  "text": "Cher Monsieur Lefèvre,",
+  "findings": [
+   [
+    "name",
+    "Lefèvre"
+   ]
+  ],
+  "stripped": "Cher Monsieur [Name 1],"
+ },
+ {
+  "text": "NIR 2 85 04 75 116 005 86",
+  "findings": [
+   [
+    "national_id",
+    "2 85 04 75 116 005 86"
+   ]
+  ],
+  "stripped": "NIR [National ID 1]"
+ },
+ {
+  "text": "NIR 2 85 04 75 116 005 87",
+  "findings": [],
+  "stripped": "NIR 2 85 04 75 116 005 87"
+ },
+ {
+  "text": "Il habite au 12 rue de la Paix, 75002 Paris.",
+  "findings": [
+   [
+    "address",
+    "12 rue de la Paix, 75002 Paris"
+   ]
+  ],
+  "stripped": "Il habite au [Address 1]."
+ },
+ {
+  "text": "Date de naissance : 17/04/1985",
+  "findings": [
+   [
+    "dob",
+    "17/04/1985"
+   ]
+  ],
+  "stripped": "Date de naissance : [Date of birth 1]"
+ },
+ {
+  "text": "Estimado Sr. García López:",
+  "findings": [
+   [
+    "name",
+    "García López"
+   ]
+  ],
+  "stripped": "Estimado Sr. [Name 1]:"
+ },
+ {
+  "text": "DNI 12345678Z",
+  "findings": [
+   [
+    "national_id",
+    "12345678Z"
+   ]
+  ],
+  "stripped": "DNI [National ID 1]"
+ },
+ {
+  "text": "DNI 12345678A",
+  "findings": [],
+  "stripped": "DNI 12345678A"
+ },
+ {
+  "text": "NIE X1234567L",
+  "findings": [
+   [
+    "national_id",
+    "X1234567L"
+   ]
+  ],
+  "stripped": "NIE [National ID 1]"
+ },
+ {
+  "text": "Vive en Calle Mayor 5, 28013 Madrid.",
+  "findings": [
+   [
+    "address",
+    "Calle Mayor 5, 28013 Madrid"
+   ]
+  ],
+  "stripped": "Vive en [Address 1]."
+ },
+ {
+  "text": "Atentamente,\nMaría Fernández",
+  "findings": [
+   [
+    "name",
+    "María Fernández"
+   ]
+  ],
+  "stripped": "Atentamente,\n[Name 1]"
+ },
+ {
+  "text": "Gentile Signora Rossi,",
+  "findings": [
+   [
+    "name",
+    "Rossi"
+   ]
+  ],
+  "stripped": "Gentile Signora [Name 1],"
+ },
+ {
+  "text": "Codice fiscale RSSMRA85T10A562S",
+  "findings": [
+   [
+    "national_id",
+    "RSSMRA85T10A562S"
+   ]
+  ],
+  "stripped": "Codice fiscale [National ID 1]"
+ },
+ {
+  "text": "Codice fiscale RSSMRA85T10A562X",
+  "findings": [],
+  "stripped": "Codice fiscale RSSMRA85T10A562X"
+ },
+ {
+  "text": "Abita in Via Roma 10, 00184 Roma.",
+  "findings": [
+   [
+    "address",
+    "Via Roma 10, 00184 Roma"
+   ]
+  ],
+  "stripped": "Abita in [Address 1]."
+ },
+ {
+  "text": "Cordiali saluti,\nGiulia Bianchi",
+  "findings": [
+   [
+    "name",
+    "Giulia Bianchi"
+   ]
+  ],
+  "stripped": "Cordiali saluti,\n[Name 1]"
+ },
+ {
+  "text": "Geachte mevrouw De Vries,",
+  "findings": [
+   [
+    "name",
+    "De Vries"
+   ]
+  ],
+  "stripped": "Geachte mevrouw [Name 1],"
+ },
+ {
+  "text": "BSN 111222333",
+  "findings": [
+   [
+    "national_id",
+    "111222333"
+   ]
+  ],
+  "stripped": "BSN [National ID 1]"
+ },
+ {
+  "text": "BSN 111222334",
+  "findings": [],
+  "stripped": "BSN 111222334"
+ },
+ {
+  "text": "Zij woont op Kerkstraat 12, 1012 AB Amsterdam.",
+  "findings": [
+   [
+    "address",
+    "Kerkstraat 12, 1012 AB Amsterdam"
+   ]
+  ],
+  "stripped": "Zij woont op [Address 1]."
+ },
+ {
+  "text": "Met vriendelijke groet,\nJan Jansen",
+  "findings": [
+   [
+    "name",
+    "Jan Jansen"
+   ]
+  ],
+  "stripped": "Met vriendelijke groet,\n[Name 1]"
+ },
+ {
+  "text": "PESEL 44051401359",
+  "findings": [
+   [
+    "national_id",
+    "44051401359"
+   ]
+  ],
+  "stripped": "PESEL [National ID 1]"
+ },
+ {
+  "text": "PESEL 44051401358",
+  "findings": [],
+  "stripped": "PESEL 44051401358"
+ },
+ {
+  "text": "Personnummer 811228-9874",
+  "findings": [
+   [
+    "national_id",
+    "811228-9874"
+   ]
+  ],
+  "stripped": "Personnummer [National ID 1]"
+ },
+ {
+  "text": "CPR 010203-1234",
+  "findings": [
+   [
+    "national_id",
+    "010203-1234"
+   ]
+  ],
+  "stripped": "CPR [National ID 1]"
+ },
+ {
+  "text": "PPS number 1234567T",
+  "findings": [
+   [
+    "national_id",
+    "1234567T"
+   ]
+  ],
+  "stripped": "PPS number [National ID 1]"
+ },
+ {
+  "text": "PPS number 1234567A",
+  "findings": [],
+  "stripped": "PPS number 1234567A"
+ },
+ {
+  "text": "Rijksregisternummer 85.07.30-033.28",
+  "findings": [
+   [
+    "national_id",
+    "85.07.30-033.28"
+   ]
+  ],
+  "stripped": "Rijksregisternummer [National ID 1]"
+ },
+ {
+  "text": "VAT DE123456789 and NL123456789B01.",
+  "findings": [
+   [
+    "vat",
+    "DE123456789"
+   ],
+   [
+    "vat",
+    "NL123456789B01"
+   ]
+  ],
+  "stripped": "VAT [VAT number 1] and [VAT number 2]."
+ },
+ {
+  "text": "Account number 62012345678 at the bank.",
+  "findings": [
+   [
+    "bank_account",
+    "62012345678"
+   ]
+  ],
+  "stripped": "Account number [Bank account 1] at the bank."
+ },
+ {
+  "text": "Order 44051401359 was sent.",
+  "findings": [
+   [
+    "national_id",
+    "44051401359"
+   ]
+  ],
+  "stripped": "Order [National ID 1] was sent."
+ },
+ {
+  "text": "Adresse : 12 rue de la Paix, 75002 Paris.\nCordialement,\nJean-Luc Moreau",
+  "findings": [
+   [
+    "address",
+    "12 rue de la Paix, 75002 Paris"
+   ],
+   [
+    "name",
+    "Jean-Luc Moreau"
+   ]
+  ],
+  "stripped": "Adresse : [Address 1].\nCordialement,\n[Name 1]"
+ },
+ {
+  "text": "Refs 666-12-3456 and 912-34-5678 are not SSNs.",
+  "findings": [],
+  "stripped": "Refs 666-12-3456 and 912-34-5678 are not SSNs."
+ },
+ {
+  "text": "Part 19-1234567 arrived.",
+  "findings": [],
+  "stripped": "Part 19-1234567 arrived."
+ },
+ {
+  "text": "Mobile: 723 813 266\nDesk: +1-903-140-4508x769\nFax: 259.735.7502x459",
+  "findings": [
+   [
+    "phone",
+    "723 813 266"
+   ],
+   [
+    "phone",
+    "+1-903-140-4508x769"
+   ],
+   [
+    "phone",
+    "259.735.7502x459"
+   ]
+  ],
+  "stripped": "Mobile: [Phone 1]\nDesk: [Phone 2]\nFax: [Phone 3]"
+ },
+ {
+  "text": "Phone:\n780 6326",
+  "findings": [
+   [
+    "phone",
+    "780 6326"
+   ]
+  ],
+  "stripped": "Phone:\n[Phone 1]"
+ },
+ {
+  "text": "Can someone call me on 450 0840 today?",
+  "findings": [
+   [
+    "phone",
+    "450 0840"
+   ]
+  ],
+  "stripped": "Can someone call me on [Phone 1] today?"
+ },
+ {
+  "text": "Call 911 now.",
+  "findings": [],
+  "stripped": "Call 911 now."
+ },
+ {
+  "text": "My credit card 2307733725847513 has been lost.",
+  "findings": [
+   [
+    "card",
+    "2307733725847513"
+   ]
+  ],
+  "stripped": "My credit card [Card 1] has been lost."
+ },
+ {
+  "text": "Please block card no 213175197796454",
+  "findings": [
+   [
+    "card",
+    "213175197796454"
+   ]
+  ],
+  "stripped": "Please block card no [Card 1]"
+ },
+ {
+  "text": "Card 2307733725847514 is not a card number.",
+  "findings": [],
+  "stripped": "Card 2307733725847514 is not a card number."
+ },
+ {
+  "text": "Build 1704067200000 finished.",
+  "findings": [],
+  "stripped": "Build 1704067200000 finished."
+ },
+ {
+  "text": "ZIP: 3520",
+  "findings": [
+   [
+    "postcode",
+    "3520"
+   ]
+  ],
+  "stripped": "ZIP: [Postcode 1]"
+ },
+ {
+  "text": "My zip code is 394 13",
+  "findings": [
+   [
+    "postcode",
+    "394 13"
+   ]
+  ],
+  "stripped": "My zip code is [Postcode 1]"
+ },
+ {
+  "text": "She moved to Apt. 595 last year.",
+  "findings": [
+   [
+    "address",
+    "Apt. 595"
+   ]
+  ],
+  "stripped": "She moved to [Address 1] last year."
+ },
+ {
+  "text": "The office is at PSC 0413, Box 8144\nAPO AA 42323",
+  "findings": [
+   [
+    "address",
+    "PSC 0413, Box 8144\nAPO AA 42323"
+   ]
+  ],
+  "stripped": "The office is at [Address 1]"
+ },
+ {
+  "text": "Unit tests passed, 12 of 12.",
+  "findings": [],
+  "stripped": "Unit tests passed, 12 of 12."
+ },
+ {
+  "text": "Mrs. Barbara Yudina Apt. 675 62314 Mellemvej 32",
+  "findings": [
+   [
+    "name",
+    "Barbara Yudina"
+   ],
+   [
+    "address",
+    "Apt. 675"
+   ]
+  ],
+  "stripped": "Mrs. [Name 1] [Address 1] 62314 Mellemvej 32"
+ },
+ {
+  "text": "I want to add Tünde Hoffmann as a beneficiary.",
+  "findings": [
+   [
+    "name",
+    "Tünde Hoffmann"
+   ]
+  ],
+  "stripped": "I want to add [Name 1] as a beneficiary."
+ },
+ {
+  "text": "Herr Müller und Frau Weiß kommen morgen.",
+  "findings": [
+   [
+    "name",
+    "Müller"
+   ],
+   [
+    "name",
+    "Weiß"
+   ]
+  ],
+  "stripped": "Herr [Name 1] und Frau [Name 2] kommen morgen."
  }
 ]

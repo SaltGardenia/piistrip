@@ -22,22 +22,29 @@ run both sets of tests: cases/cases.json holds them to the same answers.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Callable, Optional
 
 from ._jsre import compile_js, split_ws, trim, trim_end
+from ._rules import RULES
+from .checks import CHECKS
 from .names import name_kind, name_likeness
 
 
 @dataclass
 class Finding:
-    """One find: where it is, what kind it is, and how it is written."""
+    """One find: where it is, what kind it is, and how it is written.
+
+    `weak`: a bare number that only passed a check; a find with a label wins
+    over it.
+    """
 
     start: int
     end: int
     type: str
     value: str
     cell: bool = False
+    weak: bool = False
 
 
 # The word each kind of detail is replaced with: [Name 1], [UK NI number 1].
@@ -59,14 +66,11 @@ LABELS: dict[str, str] = {
     "passport": "Passport",
     "tax_ref": "Tax number",
     "ip": "IP address",
+    **RULES["labels"],
 }
 
 # Which find wins when two overlap: lower first.
-PRIORITY: dict[str, int] = {
-    "sa_id": 1, "nhs": 2, "iban": 3, "card": 4, "email": 5, "uk_ni": 6, "passport": 7, "tax_ref": 8,
-    "bank_account": 9, "sort_code": 10, "dob": 11, "ip": 12, "address": 13, "phone": 14, "name": 15,
-    "postcode": 16, "id": 17,
-}
+PRIORITY: dict[str, int] = {kind: i + 1 for i, kind in enumerate(RULES["priority"])}
 
 Span = tuple[int, int, str]
 
@@ -139,7 +143,7 @@ def _digits_of(s: str) -> str:
 UPPER = r"\p{Lu}"
 # "O'Connor" and "D'Souza" too: a capital, an apostrophe, then the word.
 WORD = "(?:" + UPPER + "['’])?" + UPPER + r"[\p{Ll}]+(?:['’-]" + UPPER + r"?[\p{Ll}]+)*"
-PARTICLE = "(?:van|von|de|du|der|den|le|la|da|di|del|ter|ten|bin|al)"
+PARTICLE = "(?:van|von|de|du|der|den|le|la|da|di|del|ter|ten|bin|al|" + "|".join(RULES["words"]["particles"]) + ")"
 _PARTICLE_WORD = re.compile("^" + PARTICLE + r"\Z")
 NAME_PART = "(?:" + PARTICLE + r"\s+){0,2}(?:" + WORD + "|" + UPPER + r"\.?)"
 NAME_RUN = NAME_PART + r"(?:[ \t]+" + NAME_PART + "){0,3}"
@@ -157,12 +161,12 @@ NOT_NAMES = frozenset("""
     director manager chair chairperson chairman secretary officer chief ceo cfo coo cto president vice partner consultant analyst accountant clerk
     assistant supervisor lead engineer attorney advocate doctor nurse teacher administrator coordinator representative agent auditor trustee executor
     sales marketing finance financial human resources legal operations procurement payroll admin support technical senior junior acting deputy general
-""".split())
+""".split() + RULES["words"]["not_names"])
 
 # Street words: a number, capitalised words, then one of these is a street address.
 STREET = (
     "(?:Street|St|Road|Rd|Avenue|Ave|Lane|Ln|Drive|Dr|Close|Crescent|Cres|Way|Place|Pl|Court|Ct|Terrace|Tce|Gardens|Gdns|"
-    "Grove|Square|Sq|Boulevard|Blvd|Hill|Row|Mews|Walk|Parade|Highway|Hwy|Rise|View|Circle|Straat|Str|Weg|Laan|Rylaan|Singel)"
+    "Grove|Square|Sq|Boulevard|Blvd|Hill|Row|Mews|Walk|Parade|Highway|Hwy|Rise|View|Circle|Straat|Str|Weg|Laan|Rylaan|Singel|" + "|".join(RULES["words"]["street_words"]) + ")"
 )
 
 UK_POSTCODE = r"[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}"
@@ -183,11 +187,19 @@ NAME_LABELS = _label_group([
     "given name", "forenames", "forename", "employee name", "employee", "client name", "client", "customer name",
     "customer", "patient name", "patient", "applicant", "tenant", "landlord", "member", "beneficiary", "policyholder",
     "policy holder", "account holder", "contact person", "contact", "next of kin", "spouse", "witness", "signed by",
-    "signed", "attention", "attn", "prepared for", "insured",
+    "signed", "attention", "attn", "prepared for", "insured", *RULES["words"]["name_labels"],
 ])
 ADDRESS_LABELS = _label_group([
     "residential address", "postal address", "physical address", "home address", "street address", "address",
+    *RULES["words"]["address_labels"],
 ])
+
+# How a letter is closed. The line after one is looked at for a name; an address ends before one.
+SIGN_OFFS = [
+    "kind regards", "best regards", "warm regards", "regards", "yours sincerely", "yours faithfully", "sincerely",
+    "many thanks", "thanks", "thank you", "best wishes", "cheers", "vriendelike groete", "groete",
+    *RULES["words"]["signoffs"],
+]
 
 # ----------------------------------------------------------------- finders
 
@@ -250,20 +262,23 @@ def _find_names(text: str) -> list[Finding]:
 
 def _context_names(text: str) -> list[Span]:
     """A name where the words before it say one comes: "Mr", "Name:", "Dear", "From:", a sign-off."""
-    titled = compile_js(r"\b(?:Mr|Mrs|Ms|Miss|Mx|Dr|Prof|Sir|Dame|Adv|Rev|Mnr|Mev|Me)\.?[ \t]+(" + NAME_RUN + ")")
+    titled = compile_js(
+        r"\b(?:Mr|Mrs|Ms|Miss|Mx|Dr|Prof|Sir|Dame|Adv|Rev|Mnr|Mev|Me|" + "|".join(RULES["words"]["titles"]) + r")\.?[ \t]+(" + NAME_RUN + ")"
+    )
     labelled = compile_js(
         r"(?:^|[\n\t;|])[ \t]*" + NAME_LABELS + r"[ \t]*[:\-–][ \t]*([A-Z][A-Z'’-]+(?:,?[ \t]+[A-Z][A-Z'’-]+){0,3}(?![\p{Ll}])|"
         + NAME_RUN + ")"
     )
-    dear = compile_js(r"\b(?:Dear|Hi|Hello|Beste|Geagte)[ \t]+(" + NAME_RUN + ")")
+    dear = compile_js(
+        r"\b(?:Dear|Hi|Hello|Beste|Geagte|" + "|".join(RULES["words"]["greetings"]).replace(" ", r"[ \t]+")
+        + r")[ \t]+(" + NAME_RUN + ")"
+    )
     header = compile_js(
-        r"(?:^|\n)[ \t]*" + _label_group(["from", "to", "cc", "bcc", "van", "aan"]) + r"[ \t]*:[ \t]*(" + NAME_RUN + ")"
+        r"(?:^|\n)[ \t]*" + _label_group(["from", "to", "cc", "bcc", "van", "aan", *RULES["words"]["headers"]])
+        + r"[ \t]*:[ \t]*(" + NAME_RUN + ")"
     )
     sign_off = compile_js(
-        _label_group([
-            "kind regards", "best regards", "warm regards", "regards", "yours sincerely", "yours faithfully", "sincerely",
-            "many thanks", "thanks", "thank you", "best wishes", "cheers", "vriendelike groete", "groete",
-        ])
+        _label_group(SIGN_OFFS)
         + r"[,.!]?[ \t]*\r?\n(?:[ \t]*\r?\n)?[ \t]*(" + NAME_RUN + ")"
     )
     return [
@@ -451,16 +466,31 @@ def _email_names(text: str) -> list[Span]:
 def _find_addresses(text: str) -> list[Finding]:
     """Street addresses, PO boxes, whatever follows an "Address:" label, and UK postcodes."""
     out: list[Finding] = []
+    address = RULES["address"]
+
+    def fill(pattern: str) -> str:
+        return (
+            pattern.replace("{WORD}", WORD)
+            .replace("{STATES}", "|".join(RULES["words"]["us_states"]))
+            .replace("{UKPC}", UK_POSTCODE)
+        )
+
     tail = (
-        r"(?:(?:,[ \t]*|[ \t]*\n[ \t]*)(?:" + UK_POSTCODE + r"|\d{4}|" + WORD + r"(?:[ \t]+" + WORD
-        + r"){0,3})(?=[ \t]*(?:,|\n|$|\.)))*"
+        r"(?:(?:,[ \t]*|[ \t]*\n[ \t]*)(?:(?:" + UK_POSTCODE + "|" + "|".join(fill(p) for p in address["tail_first"])
+        + r"|\d{4}|" + WORD + r"(?:[ \t]+" + WORD + r"){0,3})(?=[ \t]*(?:,|\n|$|\.))|(?:"
+        + "|".join(fill(p) for p in address["tail_codes"]) + r")(?![\p{L}\p{N}-])))*"
     )
 
     street = compile_js(
         r"(?:\b(?:Unit|Flat|Apartment|Apt|Suite|Woonstel)[ \t]+\w+,?[ \t]+)?\b\d{1,5}[A-Za-z]?(?:[ \t]*[-–][ \t]*\d{1,5})?,?[ \t]+(?:"
-        + WORD + r"[ \t]+){0,4}" + STREET + r"\b\.?" + tail
+        + WORD + r"[ \t]+){0,4}" + STREET + r"\b\.?" + address["after_street"] + tail
     )
     out.extend(Finding(s, e, "address", v) for s, e, v in _spans(text, street))
+
+    # Streets written the European way: "Hauptstraße 12", "12 rue de la Paix", "Calle Mayor 5".
+    for pattern in address["streets"]:
+        european = compile_js(fill(pattern).replace("{TAIL}", tail))
+        out.extend(Finding(s, e, "address", v) for s, e, v in _spans(text, european))
 
     box = compile_js(r"\b(?:P\.?\s?O\.?\s?Box|Private\s+Bag|Posbus|Privaatsak)[ \t]+\d+" + tail)
     out.extend(Finding(s, e, "address", v) for s, e, v in _spans(text, box))
@@ -471,12 +501,33 @@ def _find_addresses(text: str) -> list[Finding]:
         r"(?:^|[\n\t;|])[ \t]*" + ADDRESS_LABELS + r"[ \t]*[:\-–][ \t]*([^\n:]{4,}(?:\n[ \t]*[^\n:]{2,40}(?=\n|$)){0,3})"
     )
     for start, _end, value in _tail_spans(text, labelled):
-        trimmed = trim_end(value)
+        trimmed = _SPACE_DOTS_END.sub("", _without_sign_off(value))
         out.append(Finding(start, start + len(trimmed), "address", trimmed))
 
     postcode = compile_js(r"\b" + UK_POSTCODE + r"\b")
     out.extend(Finding(s, e, "postcode", v) for s, e, v in _spans(text, postcode))
     return out
+
+
+_SPACE_DOTS_END = compile_js(r"[\s.]+$")
+_END_MARKS = re.compile(r"[,.!]+\Z")
+
+
+def _without_sign_off(value: str) -> str:
+    """The lines after "Address:" that are still the address.
+
+    Not past a line that ends a sentence, and not a sign-off ("Kind regards")
+    or what follows it.
+    """
+    lines = value.split("\n")
+    keep = 1
+    while keep < len(lines):
+        before = trim_end(lines[keep - 1])
+        line = _END_MARKS.sub("", trim(lines[keep]).lower())
+        if before.endswith(".") or line in SIGN_OFFS:
+            break
+        keep += 1
+    return "\n".join(lines[:keep])
 
 
 def _after_label(text: str, labels: list[str], value: str, kind: str) -> list[Finding]:
@@ -514,10 +565,39 @@ _SHAPES: list[tuple[str, str, Optional[Callable[[str], bool]]]] = [
     (r"\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b", "ip", None),
 ]
 
+
+@dataclass(frozen=True)
+class _Rule:
+    """A rule of rules.json, ready to run."""
+
+    type: str
+    pattern: re.Pattern[str]
+    group: bool  # its last group is the detail
+    weak: bool
+    check: Optional[Callable[[str], bool]]
+
+
+def _rule(rule: dict) -> _Rule:
+    name = rule.get("check")
+    if name and name not in CHECKS:
+        raise ValueError(f"rules.json names a check that does not exist: {name}")
+    labels = _label_group(rule["labels"]) if rule.get("labels") else ""
+    return _Rule(
+        type=rule["type"],
+        pattern=compile_js(rule["pattern"].replace("{labels}", labels)),
+        group=rule.get("group") is True,
+        weak=rule.get("weak") is True,
+        check=CHECKS[name] if name else None,
+    )
+
+
+_RULES = [_rule(rule) for rule in RULES["shapes"]]
+
 _AFTER_LABELS: list[tuple[list[str], str, str]] = [
-    (["date of birth", "birth date", "birthdate", "dob", "d.o.b.", "born", "geboortedatum"], DATE, "dob"),
-    (["passport number", "passport no", "passport"], r"[A-Z]{0,2}\d{6,9}", "passport"),
-    (["income tax number", "tax reference number", "tax reference", "tax number", "tax ref", "utr"], r"\d[\d ]{8,12}\d", "tax_ref"),
+    (["date of birth", "birth date", "birthdate", "dob", "d.o.b.", "born", "geboortedatum", *RULES["words"]["dob_labels"]], DATE, "dob"),
+    (["passport number", "passport no", "passport", *RULES["words"]["passport_labels"]], r"[A-Z]{0,2}\d{6,9}", "passport"),
+    (["income tax number", "tax reference number", "tax reference", "tax number", "tax ref", "utr", *RULES["words"]["tax_labels"]],
+     r"\d[\d ]{8,12}\d", "tax_ref"),
     (["account number", "account no", "acc no", "bank account"], r"\d[\d -]{4,16}\d", "bank_account"),
     (["sort code"], r"\d{2}-\d{2}-\d{2}|\d{6}", "sort_code"),
     (["id number", "id no", "identity number", "national id", "id"], r"\d{6,13}", "id"),
@@ -545,6 +625,10 @@ def detect(text: str, hint: Optional[str] = None) -> list[Finding]:
     found: list[Finding] = []
     for pattern, kind, ok in _SHAPES:
         found.extend(Finding(s, e, kind, v) for s, e, v in _spans(text, compile_js(pattern)) if ok is None or ok(v))
+    for rule in _RULES:
+        for s, e, v in (_tail_spans if rule.group else _spans)(text, rule.pattern):
+            if rule.check is None or rule.check(v):
+                found.append(Finding(s, e, rule.type, v, weak=rule.weak))
     for labels, value_pattern, kind in _AFTER_LABELS:
         found.extend(_after_label(text, labels, value_pattern, kind))
     found.extend(_find_addresses(text))
@@ -554,7 +638,11 @@ def detect(text: str, hint: Optional[str] = None) -> list[Finding]:
 
 def resolve_overlaps(findings: list[Finding]) -> list[Finding]:
     """Keep one find where finds overlap: the one that comes first in PRIORITY, then the longer."""
-    ranked = sorted(findings, key=lambda f: (PRIORITY[f.type], -(f.end - f.start), f.start))
+    # A weak find ranks just after the kinds that are only found by their label.
+    def rank(f: Finding) -> float:
+        return PRIORITY["dob"] + 0.5 if f.weak else PRIORITY[f.type]
+
+    ranked = sorted(findings, key=lambda f: (rank(f), -(f.end - f.start), f.start))
     kept: list[Finding] = []
     for f in ranked:
         if f.end <= f.start:
@@ -562,7 +650,7 @@ def resolve_overlaps(findings: list[Finding]) -> list[Finding]:
         if any(f.start < k.end and k.start < f.end for k in kept):
             continue
         kept.append(f)
-    return sorted(kept, key=lambda f: f.start)
+    return [replace(f, weak=False) for f in sorted(kept, key=lambda f: f.start)]
 
 
 # Header words for each kind of detail, checked in this order. A name comes

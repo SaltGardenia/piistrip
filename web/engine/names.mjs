@@ -52,6 +52,14 @@ function need() {
 const plain = (word) => word.toLowerCase().replace(/[.’']/g, '');
 
 /**
+ * A word without its accents: the lists have "muller" and "garcia" for
+ * "Müller" and "García". Looked up only when the word as written is not listed.
+ *
+ * @param {string} word
+ */
+const unaccented = (word) => word.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
+
+/**
  * What the lists say a word is: a first name, a surname, both, and whether
  * it is also an everyday word, so a sentence may mean the word.
  *
@@ -61,7 +69,8 @@ const plain = (word) => word.toLowerCase().replace(/[.’']/g, '');
 export function nameKind(word) {
 	const {first, surnames, ambiguous} = need();
 	const w = plain(word);
-	return {first: first.has(w), surname: surnames.has(w), word: ambiguous.has(w)};
+	const u = unaccented(w);
+	return {first: first.has(w) || first.has(u), surname: surnames.has(w) || surnames.has(u), word: ambiguous.has(w)};
 }
 
 /**

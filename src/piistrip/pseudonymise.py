@@ -29,6 +29,7 @@ from datetime import datetime, timezone
 from typing import Any, Optional
 
 from ._jsre import compile_js, one_space, split_ws, trim
+from ._rules import RULES
 from .detect import LABELS, Finding
 
 
@@ -61,7 +62,7 @@ Matcher = tuple[re.Pattern[str], dict[str, str]]
 Match = tuple[int, int, str]
 
 # Types matched in any letter case. The rest are numbers and codes.
-CASELESS = frozenset(["name", "address", "email", "postcode", "uk_ni", "iban", "passport"])
+CASELESS = frozenset(["name", "address", "email", "postcode", "uk_ni", "iban", "passport", *RULES["caseless"]])
 
 _DOTS_COMMAS = re.compile(r"[.,]")
 _SPACE_DASH = compile_js(r"[\s-]")
@@ -94,8 +95,11 @@ def key_of(kind: str, value: str) -> str:
         return trim(one_space(_DOTS_COMMAS.sub(" ", v.lower())))
     if kind == "email":
         return v.lower()
-    if kind == "dob":
+    if kind in ("dob", "gps"):
         return one_space(v)
+    if kind == "secret":
+        # Every character counts, and so does its case.
+        return v
     return _SPACE_DASH.sub("", v.upper())
 
 

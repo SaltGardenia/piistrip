@@ -15,12 +15,16 @@
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';
-import { detect } from '../engine/detect.mjs';
-import { useNameData } from '../engine/names.mjs';
-import { assignLabels, buildMatchers, entitiesFrom, replaceAll } from '../engine/pseudonymise.mjs';
+import { syncData } from './sync-data.mjs';
+
+syncData();
+// Loaded after the copy above: a plain import would run first.
+const { detect } = await import('../engine/detect.mjs');
+const { useNameData } = await import('../engine/names.mjs');
+const { assignLabels, buildMatchers, entitiesFrom, replaceAll } = await import('../engine/pseudonymise.mjs');
 
 const here = (path) => new URL(path, import.meta.url);
-useNameData(JSON.parse(readFileSync(here('../../src/piistrip/names.json'), 'utf8')));
+useNameData(JSON.parse(readFileSync(here('../engine/names.json'), 'utf8')));
 
 /** @param {string} text */
 export function answer(text) {

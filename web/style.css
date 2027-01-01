@@ -580,3 +580,9 @@ html {
 @media (max-width: 575.98px) {
 	.ps-list .table { min-width: 30rem; }
 }
+
+/* The "How much it finds" numbers. */
+.stat-card { height: 100%; text-align: center; }
+.info-card .stat-number { font-size: 2.75rem; font-weight: 700; line-height: 1.1; color: var(--brand-secondary-text); margin-bottom: .5rem; }
+.info-card .stat-number-weak { color: #64748b; }
+.stat-note { max-width: 46rem; margin: 1.5rem auto 0; text-align: center; color: #475569; }

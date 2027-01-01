@@ -21,6 +21,7 @@
  */
 
 import { LABELS } from './detect.mjs';
+import RULES from './rules.json' with { type: 'json' };
 
 /** @typedef {import('./detect.mjs').PiiType} PiiType */
 /** @typedef {import('./detect.mjs').Finding} Finding */
@@ -38,7 +39,7 @@ import { LABELS } from './detect.mjs';
 const KEY_KIND = 'automize-pseudonym-key';
 
 /** Types matched in any letter case. The rest are numbers and codes. */
-const CASELESS = new Set(['name', 'address', 'email', 'postcode', 'uk_ni', 'iban', 'passport']);
+const CASELESS = new Set(['name', 'address', 'email', 'postcode', 'uk_ni', 'iban', 'passport', ...RULES.caseless]);
 
 /**
  * What makes two ways of writing a detail the same detail: case, spacing and
@@ -68,7 +69,11 @@ export function keyOf(type, value) {
 		case 'email':
 			return v.toLowerCase();
 		case 'dob':
+		case 'gps':
 			return v.replace(/\s+/g, ' ');
+		case 'secret':
+			// Every character counts, and so does its case.
+			return v;
 		default:
 			return v.toUpperCase().replace(/[\s-]/g, '');
 	}

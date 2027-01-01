@@ -34,7 +34,7 @@ import { assignLabels, buildMatchers, countLabels, entitiesFrom, manualEntity, m
  */
 export async function loadNames() {
 	if (hasNameData()) return;
-	useNameData((await import('../../src/piistrip/names.json')).default);
+	useNameData((await import('./names.json', {with: {type: 'json'}})).default);
 }
 
 /**

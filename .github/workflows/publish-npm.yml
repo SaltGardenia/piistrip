@@ -1,0 +1,33 @@
+# Publishes the browser version (web/engine/) to npm as "piistrip".
+#
+# Started by hand only (Actions tab, "Run workflow"). It uses npm's trusted
+# publishing: npm trusts this workflow in this repository, so there is no
+# token to keep. That is set once on npmjs.com, on the package's Settings
+# page, under "Trusted publisher" (repository automize-co-za/piistrip,
+# workflow publish-npm.yml).
+
+name: Publish to npm
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm install -g npm@latest
+      - run: npm ci
+        working-directory: web
+      - run: npm test
+        working-directory: web
+      - run: npm publish --access public
+        working-directory: web/engine

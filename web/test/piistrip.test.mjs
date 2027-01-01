@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { vi } from 'vitest';
 import * as namesPart from '../engine/names.mjs';
-import NAMES from '../../src/piistrip/names.json';
+import NAMES from '../engine/names.json' with { type: 'json' };
 import * as detectPart from '../engine/detect.mjs';
+import { CHECKS } from '../engine/checks.mjs';
 import * as pseudoPart from '../engine/pseudonymise.mjs';
 import { restoreText, stripText } from '../engine/index.mjs';
 
@@ -342,5 +343,50 @@ describe('text in, text out', () => {
 	it('leaves a label alone, and reports it, when the key does not hold it', () => {
 		const key = {kind: 'automize-pseudonym-key', version: 1, created: '2027-01-01', entries: []};
 		expect(restoreText('Dear [Name 9],', key)).toEqual({text: 'Dear [Name 9],', restored: 0, unknown: ['[Name 9]']});
+	});
+});
+
+describe('the newer kinds', () => {
+	const US_LETTER = 'Dear Jennifer Martinez,\nYour SSN 536-22-8726 is on file. Call (415) 555-0132.\n'
+		+ "Address: 742 Evergreen Terrace, Springfield, IL 62704\nMeet at -33.9249, 18.4241. token=AbCdEf123456\nSincerely,\nMichael O'Brien";
+
+	it('go out and come back exactly', async () => {
+		const stripped = await stripText(US_LETTER);
+		for (const detail of ['Martinez', '536-22-8726', '555-0132', 'Evergreen', '62704', '33.9249', 'AbCdEf123456', "O'Brien"]) expect(stripped.text).not.toContain(detail);
+		for (const label of ['[US SSN 1]', '[Location 1]', '[Secret 1]']) expect(stripped.text).toContain(label);
+
+		// The key is read back from its JSON, as a user's key file would be.
+		const back = restoreText(stripped.text, JSON.parse(JSON.stringify(stripped.key)));
+		expect(back.text).toBe(US_LETTER);
+		expect(back.unknown).toEqual([]);
+	});
+
+	it('a secret is only the same secret when every letter matches', async () => {
+		expect((await stripText('token=AbCdEf123456 then token=abcdef123456 then token=AbCdEf123456')).text).toBe('token=[Secret 1] then token=[Secret 2] then token=[Secret 1]');
+		// A MAC address is the same address in either case.
+		expect((await stripText('00:1B:44:11:3A:B7 and 00:1b:44:11:3a:b7')).text).toBe('[MAC address 1] and [MAC address 1]');
+	});
+
+	it.each([
+		['us_ssn', '536-22-8726', '666-22-8726'],
+		['us_aba', '021000021', '021000022'],
+		['us_ein', '12-3456789', '19-3456789'],
+		['gps', '-33.9249, 18.4241', '91.9249, 18.4241'],
+		['gps', '51.5° N, 0.12° W', '1.250, 2.500'],
+		['secretish', 'hunter2!', 'required'],
+		['ipv6', 'fe80::1', 'a::b'],
+		['de_steuer_id', '86095742719', '86095742718'],
+		['fr_nir', '2 85 04 75 116 005 86', '2 85 04 75 116 005 87'],
+		['es_dni', '12345678Z', '12345678A'],
+		['es_nie', 'X1234567L', 'X1234567A'],
+		['it_cf', 'RSSMRA85T10A562S', 'RSSMRA85T10A562X'],
+		['pl_pesel', '44051401359', '44051401358'],
+		['se_dk', '811228-9874', '811328-9874'],
+		['ie_pps', '1234567T', '1234567A'],
+		['be_nn', '85.07.30-033.28', '85.07.30-033.29'],
+		['nl_bsn', '111222333', '111222334'],
+	])('the %s check accepts the real thing and rejects one off', (name, good, bad) => {
+		expect(CHECKS[name]?.(good)).toBe(true);
+		expect(CHECKS[name]?.(bad)).toBe(false);
 	});
 });

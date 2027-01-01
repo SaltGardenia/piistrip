@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import NAMES from '../../src/piistrip/names.json';
+import NAMES from '../engine/names.json' with { type: 'json' };
 import { detect } from '../engine/detect.mjs';
 import { stripText } from '../engine/index.mjs';
 import { useNameData } from '../engine/names.mjs';

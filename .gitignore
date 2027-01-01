@@ -9,3 +9,11 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 build/
+
+# copies of src/piistrip/*.json, made by web/scripts/sync-data.mjs
+web/engine/names.json
+web/engine/rules.json
+
+# copied in when the npm package is packed
+web/engine/LICENSE
+web/engine/NOTICE.md

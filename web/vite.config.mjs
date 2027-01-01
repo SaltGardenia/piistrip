@@ -10,6 +10,10 @@
  */
 
 import { defineConfig } from 'vite';
+import { syncData } from './scripts/sync-data.mjs';
+
+// Fresh copies of the name lists and rules for the build, the dev server and the tests.
+syncData();
 
 /** What the page may load: its own files, and nothing over the network once it runs. */
 const POLICY = [

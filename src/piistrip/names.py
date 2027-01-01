@@ -13,6 +13,7 @@ from __future__ import annotations
 import base64
 import json
 import math
+import unicodedata
 from array import array
 from dataclasses import dataclass
 from functools import lru_cache
@@ -58,10 +59,24 @@ def _plain(word: str) -> str:
     return word.lower().replace(".", "").replace("’", "").replace("'", "")
 
 
+def _unaccented(word: str) -> str:
+    """A word without its accents: the lists have "muller" and "garcia" for "Müller" and "García".
+
+    Looked up only when the word as written is not listed.
+    """
+    folded = "".join(ch for ch in unicodedata.normalize("NFD", word) if not "\u0300" <= ch <= "\u036f")
+    return folded.replace("ß", "ss")
+
+
 def name_kind(word: str) -> NameKind:
     lists = _lists()
     w = _plain(word)
-    return NameKind(first=w in lists.first, surname=w in lists.surnames, word=w in lists.ambiguous)
+    u = _unaccented(w)
+    return NameKind(
+        first=w in lists.first or u in lists.first,
+        surname=w in lists.surnames or u in lists.surnames,
+        word=w in lists.ambiguous,
+    )
 
 
 def _units(text: str) -> list[int]:

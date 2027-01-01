@@ -25,13 +25,18 @@
  */
 
 
+import { CHECKS } from './checks.mjs';
 import { nameKind, nameLikeness } from './names.mjs';
-/** @typedef {'name'|'address'|'postcode'|'email'|'phone'|'uk_ni'|'nhs'|'sa_id'|'id'|'iban'|'card'|'bank_account'|'sort_code'|'dob'|'passport'|'tax_ref'|'ip'} PiiType */
+import RULES from './rules.json' with { type: 'json' };
+/** @typedef {'name'|'address'|'postcode'|'email'|'phone'|'uk_ni'|'nhs'|'sa_id'|'id'|'iban'|'card'|'bank_account'|'sort_code'|'dob'|'passport'|'tax_ref'|'ip'|'us_ssn'|'national_id'|'licence'|'vat'|'routing'|'gps'|'mac'|'secret'} PiiType */
 /**
  * One find. `cell`: the whole of a spreadsheet or CSV cell, taken because
  * of its column's header.
  *
- * @typedef {{start: number, end: number, type: PiiType, value: string, cell?: boolean}} Finding
+ * `weak`: a bare number that only passed a check; a find with a label wins
+ * over it.
+ *
+ * @typedef {{start: number, end: number, type: PiiType, value: string, cell?: boolean, weak?: boolean}} Finding
  */
 
 /** The word each kind of detail is replaced with: [Name 1], [UK NI number 1]. */
@@ -53,13 +58,11 @@ export const LABELS = /** @type {Record<PiiType, string>} */ ({
 	passport: 'Passport',
 	tax_ref: 'Tax number',
 	ip: 'IP address',
+	...RULES.labels,
 });
 
 /** Which find wins when two overlap: lower first. A column header beats everything. */
-const PRIORITY = /** @type {Record<PiiType, number>} */ ({
-	sa_id: 1, nhs: 2, iban: 3, card: 4, email: 5, uk_ni: 6, passport: 7, tax_ref: 8, bank_account: 9, sort_code: 10,
-	dob: 11, ip: 12, address: 13, phone: 14, name: 15, postcode: 16, id: 17,
-});
+const PRIORITY = /** @type {Record<PiiType, number>} */ (Object.fromEntries(RULES.priority.map((type, i) => [type, i + 1])));
 
 /* ---------------------------------------------------------------- checks */
 
@@ -145,7 +148,7 @@ const digitsOf = (s) => s.replace(/\D/g, '');
 const UPPER = '\\p{Lu}';
 // "O'Connor" and "D'Souza" too: a capital, an apostrophe, then the word.
 const WORD = `(?:${UPPER}['’])?${UPPER}[\\p{Ll}]+(?:['’-]${UPPER}?[\\p{Ll}]+)*`;
-const PARTICLE = '(?:van|von|de|du|der|den|le|la|da|di|del|ter|ten|bin|al)';
+const PARTICLE = `(?:van|von|de|du|der|den|le|la|da|di|del|ter|ten|bin|al|${RULES.words.particles.join('|')})`;
 const PARTICLE_WORD = new RegExp(`^${PARTICLE}$`);
 const NAME_PART = `(?:${PARTICLE}\\s+){0,2}(?:${WORD}|${UPPER}\\.?)`;
 const NAME_RUN = `${NAME_PART}(?:[ \\t]+${NAME_PART}){0,3}`;
@@ -166,10 +169,10 @@ const NOT_NAMES = new Set(`
 	director manager chair chairperson chairman secretary officer chief ceo cfo coo cto president vice partner consultant analyst accountant clerk
 	assistant supervisor lead engineer attorney advocate doctor nurse teacher administrator coordinator representative agent auditor trustee executor
 	sales marketing finance financial human resources legal operations procurement payroll admin support technical senior junior acting deputy general
-`.trim().split(/\s+/));
+`.trim().split(/\s+/).concat(RULES.words.not_names));
 
 /** Street words: a number, capitalised words, then one of these is a street address. */
-const STREET = '(?:Street|St|Road|Rd|Avenue|Ave|Lane|Ln|Drive|Dr|Close|Crescent|Cres|Way|Place|Pl|Court|Ct|Terrace|Tce|Gardens|Gdns|Grove|Square|Sq|Boulevard|Blvd|Hill|Row|Mews|Walk|Parade|Highway|Hwy|Rise|View|Circle|Straat|Str|Weg|Laan|Rylaan|Singel)';
+const STREET = `(?:Street|St|Road|Rd|Avenue|Ave|Lane|Ln|Drive|Dr|Close|Crescent|Cres|Way|Place|Pl|Court|Ct|Terrace|Tce|Gardens|Gdns|Grove|Square|Sq|Boulevard|Blvd|Hill|Row|Mews|Walk|Parade|Highway|Hwy|Rise|View|Circle|Straat|Str|Weg|Laan|Rylaan|Singel|${RULES.words.street_words.join('|')})`;
 
 const UK_POSTCODE = '[A-Z]{1,2}\\d[A-Z\\d]?\\s?\\d[A-Z]{2}';
 
@@ -185,8 +188,11 @@ function ci(words) {
 /** @param {string[]} labels */
 const labelGroup = (labels) => `(?:${labels.map(ci).join('|')})`;
 
-const NAME_LABELS = labelGroup(['full name', 'name and surname', 'name', 'surname', 'last name', 'first names', 'first name', 'given names', 'given name', 'forenames', 'forename', 'employee name', 'employee', 'client name', 'client', 'customer name', 'customer', 'patient name', 'patient', 'applicant', 'tenant', 'landlord', 'member', 'beneficiary', 'policyholder', 'policy holder', 'account holder', 'contact person', 'contact', 'next of kin', 'spouse', 'witness', 'signed by', 'signed', 'attention', 'attn', 'prepared for', 'insured']);
-const ADDRESS_LABELS = labelGroup(['residential address', 'postal address', 'physical address', 'home address', 'street address', 'address']);
+const NAME_LABELS = labelGroup(['full name', 'name and surname', 'name', 'surname', 'last name', 'first names', 'first name', 'given names', 'given name', 'forenames', 'forename', 'employee name', 'employee', 'client name', 'client', 'customer name', 'customer', 'patient name', 'patient', 'applicant', 'tenant', 'landlord', 'member', 'beneficiary', 'policyholder', 'policy holder', 'account holder', 'contact person', 'contact', 'next of kin', 'spouse', 'witness', 'signed by', 'signed', 'attention', 'attn', 'prepared for', 'insured', ...RULES.words.name_labels]);
+const ADDRESS_LABELS = labelGroup(['residential address', 'postal address', 'physical address', 'home address', 'street address', 'address', ...RULES.words.address_labels]);
+
+/** How a letter is closed. The line after one is looked at for a name; an address ends before one. */
+const SIGN_OFFS = ['kind regards', 'best regards', 'warm regards', 'regards', 'yours sincerely', 'yours faithfully', 'sincerely', 'many thanks', 'thanks', 'thank you', 'best wishes', 'cheers', 'vriendelike groete', 'groete', ...RULES.words.signoffs];
 
 /* -------------------------------------------------------------- finders */
 
@@ -278,11 +284,11 @@ function findNames(text) {
  * @returns {Array<[number, number, string]>}
  */
 function contextNames(text) {
-	const titled = new RegExp(`\\b(?:Mr|Mrs|Ms|Miss|Mx|Dr|Prof|Sir|Dame|Adv|Rev|Mnr|Mev|Me)\\.?[ \\t]+(${NAME_RUN})`, 'gu');
+	const titled = new RegExp(`\\b(?:Mr|Mrs|Ms|Miss|Mx|Dr|Prof|Sir|Dame|Adv|Rev|Mnr|Mev|Me|${RULES.words.titles.join('|')})\\.?[ \\t]+(${NAME_RUN})`, 'gu');
 	const labelled = new RegExp(`(?:^|[\\n\\t;|])[ \\t]*${NAME_LABELS}[ \\t]*[:\\-–][ \\t]*([A-Z][A-Z'’-]+(?:,?[ \\t]+[A-Z][A-Z'’-]+){0,3}(?![\\p{Ll}])|${NAME_RUN})`, 'gu');
-	const dear = new RegExp(`\\b(?:Dear|Hi|Hello|Beste|Geagte)[ \\t]+(${NAME_RUN})`, 'gu');
-	const header = new RegExp(`(?:^|\\n)[ \\t]*${labelGroup(['from', 'to', 'cc', 'bcc', 'van', 'aan'])}[ \\t]*:[ \\t]*(${NAME_RUN})`, 'gu');
-	const signOff = new RegExp(`${labelGroup(['kind regards', 'best regards', 'warm regards', 'regards', 'yours sincerely', 'yours faithfully', 'sincerely', 'many thanks', 'thanks', 'thank you', 'best wishes', 'cheers', 'vriendelike groete', 'groete'])}[,.!]?[ \\t]*\\r?\\n(?:[ \\t]*\\r?\\n)?[ \\t]*(${NAME_RUN})`, 'gu');
+	const dear = new RegExp(`\\b(?:Dear|Hi|Hello|Beste|Geagte|${RULES.words.greetings.join('|').replace(/ /g, '[ \\t]+')})[ \\t]+(${NAME_RUN})`, 'gu');
+	const header = new RegExp(`(?:^|\\n)[ \\t]*${labelGroup(['from', 'to', 'cc', 'bcc', 'van', 'aan', ...RULES.words.headers])}[ \\t]*:[ \\t]*(${NAME_RUN})`, 'gu');
+	const signOff = new RegExp(`${labelGroup(SIGN_OFFS)}[,.!]?[ \\t]*\\r?\\n(?:[ \\t]*\\r?\\n)?[ \\t]*(${NAME_RUN})`, 'gu');
 	return [
 		...tailSpans(text, titled),
 		...tailSpans(text, labelled),
@@ -451,10 +457,16 @@ function emailNames(text) {
 function findAddresses(text) {
 	/** @type {Finding[]} */
 	const out = [];
-	const tail = `(?:(?:,[ \\t]*|[ \\t]*\\n[ \\t]*)(?:${UK_POSTCODE}|\\d{4}|${WORD}(?:[ \\t]+${WORD}){0,3})(?=[ \\t]*(?:,|\\n|$|\\.)))*`;
+	const fill = (/** @type {string} */ pattern) => pattern.replaceAll('{WORD}', WORD).replaceAll('{STATES}', RULES.words.us_states.join('|')).replaceAll('{UKPC}', UK_POSTCODE);
+	const tail = `(?:(?:,[ \\t]*|[ \\t]*\\n[ \\t]*)(?:(?:${UK_POSTCODE}|${RULES.address.tail_first.map(fill).join('|')}|\\d{4}|${WORD}(?:[ \\t]+${WORD}){0,3})(?=[ \\t]*(?:,|\\n|$|\\.))|(?:${RULES.address.tail_codes.map(fill).join('|')})(?![\\p{L}\\p{N}-])))*`;
 
-	const street = new RegExp(`(?:\\b(?:Unit|Flat|Apartment|Apt|Suite|Woonstel)[ \\t]+\\w+,?[ \\t]+)?\\b\\d{1,5}[A-Za-z]?(?:[ \\t]*[-–][ \\t]*\\d{1,5})?,?[ \\t]+(?:${WORD}[ \\t]+){0,4}${STREET}\\b\\.?${tail}`, 'gu');
+	const street = new RegExp(`(?:\\b(?:Unit|Flat|Apartment|Apt|Suite|Woonstel)[ \\t]+\\w+,?[ \\t]+)?\\b\\d{1,5}[A-Za-z]?(?:[ \\t]*[-–][ \\t]*\\d{1,5})?,?[ \\t]+(?:${WORD}[ \\t]+){0,4}${STREET}\\b\\.?${RULES.address.after_street}${tail}`, 'gu');
 	for (const [start, end, value] of spans(text, street)) out.push({start, end, type: 'address', value});
+
+	// Streets written the European way: "Hauptstraße 12", "12 rue de la Paix", "Calle Mayor 5".
+	for (const pattern of RULES.address.streets) {
+		for (const [start, end, value] of spans(text, new RegExp(fill(pattern).replaceAll('{TAIL}', tail), 'gu'))) out.push({start, end, type: 'address', value});
+	}
 
 	const box = new RegExp(`\\b(?:P\\.?\\s?O\\.?\\s?Box|Private\\s+Bag|Posbus|Privaatsak)[ \\t]+\\d+${tail}`, 'gu');
 	for (const [start, end, value] of spans(text, box)) out.push({start, end, type: 'address', value});
@@ -463,7 +475,7 @@ function findAddresses(text) {
 	// it that look like more of the same (no label of their own).
 	const labelled = new RegExp(`(?:^|[\\n\\t;|])[ \\t]*${ADDRESS_LABELS}[ \\t]*[:\\-–][ \\t]*([^\\n:]{4,}(?:\\n[ \\t]*[^\\n:]{2,40}(?=\\n|$)){0,3})`, 'gu');
 	for (const [start, , value] of tailSpans(text, labelled)) {
-		const trimmed = value.replace(/\s+$/, '');
+		const trimmed = withoutSignOff(value).replace(/[\s.]+$/, '');
 		out.push({start, end: start + trimmed.length, type: 'address', value: trimmed});
 	}
 
@@ -471,6 +483,24 @@ function findAddresses(text) {
 	for (const [start, end, value] of spans(text, postcode)) out.push({start, end, type: 'postcode', value});
 
 	return out;
+}
+
+/**
+ * The lines after "Address:" that are still the address: not past a line
+ * that ends a sentence, and not a sign-off ("Kind regards") or what follows it.
+ *
+ * @param {string} value
+ */
+function withoutSignOff(value) {
+	const lines = value.split('\n');
+	let keep = 1;
+	while (keep < lines.length) {
+		const before = (lines[keep - 1] ?? '').trimEnd();
+		const line = (lines[keep] ?? '').trim().toLowerCase().replace(/[,.!]+$/, '');
+		if (before.endsWith('.') || SIGN_OFFS.includes(line)) break;
+		keep++;
+	}
+	return lines.slice(0, keep).join('\n');
 }
 
 /**
@@ -488,6 +518,22 @@ function afterLabel(text, labels, value, type) {
 	const re = new RegExp(`${labelGroup(labels)}[^\\n\\d]{0,30}?(${value})(?![\\p{L}\\p{N}])`, 'gu');
 	return tailSpans(text, re).map(([start, end, v]) => ({start, end, type, value: v}));
 }
+
+/**
+ * The rules of rules.json, ready to run: a pattern, whether its last group
+ * is the detail, and the check a match must pass.
+ */
+const SHAPES = RULES.shapes.map((/** @type {{type: string, pattern: string, labels?: string[], group?: boolean, check?: string, weak?: boolean}} */ rule) => {
+	const check = rule.check ? CHECKS[rule.check] : undefined;
+	if (rule.check && !check) throw new Error(`rules.json names a check that does not exist: ${rule.check}`);
+	return {
+		type: /** @type {PiiType} */ (rule.type),
+		re: new RegExp(rule.pattern.replaceAll('{labels}', rule.labels ? labelGroup(rule.labels) : ''), 'gu'),
+		group: rule.group === true,
+		weak: rule.weak === true,
+		check,
+	};
+});
 
 const DATE = '\\d{1,2}[/.\\-]\\d{1,2}[/.\\-]\\d{2,4}|\\d{4}-\\d{2}-\\d{2}|\\d{1,2}(?:st|nd|rd|th)?\\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\.?,?\\s+\\d{4}';
 
@@ -534,9 +580,16 @@ export function detect(text, hint = null) {
 	});
 	add(/\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g, 'ip');
 
-	all.push(...afterLabel(text, ['date of birth', 'birth date', 'birthdate', 'dob', 'd.o.b.', 'born', 'geboortedatum'], DATE, 'dob'));
-	all.push(...afterLabel(text, ['passport number', 'passport no', 'passport'], '[A-Z]{0,2}\\d{6,9}', 'passport'));
-	all.push(...afterLabel(text, ['income tax number', 'tax reference number', 'tax reference', 'tax number', 'tax ref', 'utr'], '\\d[\\d ]{8,12}\\d', 'tax_ref'));
+	for (const shape of SHAPES) {
+		const check = shape.check;
+		for (const [start, end, value] of (shape.group ? tailSpans : spans)(text, shape.re)) {
+			if (!check || check(value)) all.push(shape.weak ? {start, end, type: shape.type, value, weak: true} : {start, end, type: shape.type, value});
+		}
+	}
+
+	all.push(...afterLabel(text, ['date of birth', 'birth date', 'birthdate', 'dob', 'd.o.b.', 'born', 'geboortedatum', ...RULES.words.dob_labels], DATE, 'dob'));
+	all.push(...afterLabel(text, ['passport number', 'passport no', 'passport', ...RULES.words.passport_labels], '[A-Z]{0,2}\\d{6,9}', 'passport'));
+	all.push(...afterLabel(text, ['income tax number', 'tax reference number', 'tax reference', 'tax number', 'tax ref', 'utr', ...RULES.words.tax_labels], '\\d[\\d ]{8,12}\\d', 'tax_ref'));
 	all.push(...afterLabel(text, ['account number', 'account no', 'acc no', 'bank account'], '\\d[\\d -]{4,16}\\d', 'bank_account'));
 	all.push(...afterLabel(text, ['sort code'], '\\d{2}-\\d{2}-\\d{2}|\\d{6}', 'sort_code'));
 	all.push(...afterLabel(text, ['id number', 'id no', 'identity number', 'national id', 'id'], '\\d{6,13}', 'id'));
@@ -555,7 +608,9 @@ export function detect(text, hint = null) {
  * @returns {Finding[]}
  */
 export function resolveOverlaps(findings) {
-	const ranked = [...findings].sort((a, b) => PRIORITY[a.type] - PRIORITY[b.type] || (b.end - b.start) - (a.end - a.start) || a.start - b.start);
+	// A weak find ranks just after the kinds that are only found by their label.
+	const rank = (/** @type {Finding} */ f) => (f.weak ? PRIORITY.dob + 0.5 : PRIORITY[f.type]);
+	const ranked = [...findings].sort((a, b) => rank(a) - rank(b) || (b.end - b.start) - (a.end - a.start) || a.start - b.start);
 	/** @type {Finding[]} */
 	const kept = [];
 	for (const f of ranked) {
@@ -563,7 +618,7 @@ export function resolveOverlaps(findings) {
 		if (kept.some((k) => f.start < k.end && k.start < f.end)) continue;
 		kept.push(f);
 	}
-	return kept.sort((a, b) => a.start - b.start);
+	return kept.sort((a, b) => a.start - b.start).map(({weak, ...f}) => f);
 }
 
 /**

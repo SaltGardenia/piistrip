@@ -111,3 +111,55 @@ def test_command_line_refuses_to_restore_without_a_key(tmp_path, capsys):
     answer.write_text("Summary for [Name 1].", encoding="utf-8")
     assert main(["restore", str(answer), "--key", str(tmp_path / "missing.json")]) == 1
     assert "no key file" in capsys.readouterr().err
+
+
+US_LETTER = (
+    "Dear Jennifer Martinez,\nYour SSN 536-22-8726 is on file. Call (415) 555-0132.\n"
+    "Address: 742 Evergreen Terrace, Springfield, IL 62704\nMeet at -33.9249, 18.4241. token=AbCdEf123456\nSincerely,\nMichael O'Brien"
+)
+
+
+def test_the_newer_kinds_go_out_and_come_back_exactly():
+    stripped = strip_text(US_LETTER)
+    for detail in ("Martinez", "536-22-8726", "555-0132", "Evergreen", "62704", "33.9249", "AbCdEf123456", "O'Brien"):
+        assert detail not in stripped.text
+    for label in ("[US SSN 1]", "[Location 1]", "[Secret 1]"):
+        assert label in stripped.text
+
+    # The key is read back from its JSON, as a user's key file would be.
+    back = restore_text(stripped.text, json.loads(json.dumps(stripped.key)))
+    assert back.text == US_LETTER
+    assert back.unknown == []
+
+
+def test_a_secret_is_only_the_same_secret_when_every_letter_matches():
+    stripped = strip_text("token=AbCdEf123456 then token=abcdef123456 then token=AbCdEf123456")
+    assert stripped.text == "token=[Secret 1] then token=[Secret 2] then token=[Secret 1]"
+    # A MAC address is the same address in either case.
+    assert strip_text("00:1B:44:11:3A:B7 and 00:1b:44:11:3a:b7").text == "[MAC address 1] and [MAC address 1]"
+
+
+@pytest.mark.parametrize("name,good,bad", [
+    ("us_ssn", "536-22-8726", "666-22-8726"),
+    ("us_aba", "021000021", "021000022"),
+    ("us_ein", "12-3456789", "19-3456789"),
+    ("gps", "-33.9249, 18.4241", "91.9249, 18.4241"),
+    ("gps", "51.5° N, 0.12° W", "1.250, 2.500"),
+    ("secretish", "hunter2!", "required"),
+    ("ipv6", "fe80::1", "a::b"),
+    ("de_steuer_id", "86095742719", "86095742718"),
+    ("fr_nir", "2 85 04 75 116 005 86", "2 85 04 75 116 005 87"),
+    ("es_dni", "12345678Z", "12345678A"),
+    ("es_nie", "X1234567L", "X1234567A"),
+    ("it_cf", "RSSMRA85T10A562S", "RSSMRA85T10A562X"),
+    ("pl_pesel", "44051401359", "44051401358"),
+    ("se_dk", "811228-9874", "811328-9874"),
+    ("ie_pps", "1234567T", "1234567A"),
+    ("be_nn", "85.07.30-033.28", "85.07.30-033.29"),
+    ("nl_bsn", "111222333", "111222334"),
+])
+def test_each_check_accepts_the_real_thing_and_rejects_one_off(name, good, bad):
+    from piistrip.checks import CHECKS
+
+    assert CHECKS[name](good) is True
+    assert CHECKS[name](bad) is False

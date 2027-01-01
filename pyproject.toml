@@ -4,14 +4,14 @@ build-backend = "hatchling.build"
 
 [project]
 name = "piistrip"
-version = "0.1.0"
+version = "0.2.0"
 description = "Take the personal details out of text, and put them back later from a key. No other packages, and nothing is sent anywhere."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "NOTICE.md"]
 requires-python = ">=3.9"
 authors = [{ name = "Capitol Hill Consulting (Proprietary) Limited" }]
-keywords = ["pii", "redaction", "pseudonymisation", "privacy", "gdpr", "popia", "anonymise", "llm"]
+keywords = ["pii", "redaction", "pseudonymisation", "privacy", "gdpr", "popia", "ccpa", "hipaa", "anonymise", "llm", "secrets"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
@@ -38,7 +38,7 @@ Sponsor = "https://automize.co.za"
 packages = ["src/piistrip"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "tests", "cases", "README.md", "LICENSE", "NOTICE.md"]
+include = ["src", "tests", "cases", "bench", "README.md", "LICENSE", "NOTICE.md"]
 exclude = [".github", "web", "skill"]
 
 [tool.pytest.ini_options]
