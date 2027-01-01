@@ -1247,6 +1247,40 @@
    "Trace",
    "Vista"
   ],
+  "irish_counties": [
+   "Antrim",
+   "Armagh",
+   "Carlow",
+   "Cavan",
+   "Clare",
+   "Cork",
+   "Derry",
+   "Donegal",
+   "Down",
+   "Dublin",
+   "Fermanagh",
+   "Galway",
+   "Kerry",
+   "Kildare",
+   "Kilkenny",
+   "Laois",
+   "Leitrim",
+   "Limerick",
+   "Longford",
+   "Louth",
+   "Mayo",
+   "Meath",
+   "Monaghan",
+   "Offaly",
+   "Roscommon",
+   "Sligo",
+   "Tipperary",
+   "Tyrone",
+   "Waterford",
+   "Westmeath",
+   "Wexford",
+   "Wicklow"
+  ],
   "number_words": [
    "One",
    "Two",
@@ -2568,6 +2602,10 @@
   }
  ],
  "address_shapes": [
+  {
+   "type": "address",
+   "pattern": "(?:(?<=\\b[Ll]ives in )|(?<=\\b[Ll]ives at )|(?<=\\b[Ll]ive in )|(?<=\\b[Ll]ive at )|(?<=\\b[Ll]ived in )|(?<=\\b[Ll]iving in )|(?<=\\b[Rr]esides in )|(?<=\\b[Rr]esiding in )|(?<=\\b[Mm]oved to )|(?<=\\b[Bb]ased in )|(?<=\\b[Aa]ddress is ))((?:{WORD}[\\t ]+){0,3}{WORD},[ \\t ]*(?:Co\\.?|County)[\\t ]+{labels:irish_counties})(?![\\w-])"
+  },
   {
    "type": "address",
    "pattern": "(?<![\\p{L}\\p{N}])(?:{WORD}[ \\t-]+){0,2}\\p{Lu}[\\p{L}-]*(?:straße|strasse|str\\.|weg|platz|allee|gasse|ring|damm|ufer|straat|laan|plein|gracht|kade|dijk|dreef)[ \\t]+\\d{1,4}[ \\t]?[a-zA-Z]?(?![\\p{L}\\p{N}]){TAIL}"

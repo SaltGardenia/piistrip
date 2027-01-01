@@ -4188,6 +4188,66 @@
   "stripped": "Charity Registration Number: 111111"
  },
  {
+  "text": "She lives in Ballymore, Co. Kildare.",
+  "findings": [
+   [
+    "address",
+    "Ballymore, Co. Kildare"
+   ]
+  ],
+  "stripped": "She lives in [Address 1]."
+ },
+ {
+  "text": "We moved to Clonmel, Co. Tipperary last year.",
+  "findings": [
+   [
+    "address",
+    "Clonmel, Co. Tipperary"
+   ]
+  ],
+  "stripped": "We moved to [Address 1] last year."
+ },
+ {
+  "text": "She lives in Ballymore, County Kildare.",
+  "findings": [
+   [
+    "address",
+    "Ballymore, County Kildare"
+   ]
+  ],
+  "stripped": "She lives in [Address 1]."
+ },
+ {
+  "text": "They live in Ballina, Co. Mayo F26 D8R0.",
+  "findings": [
+   [
+    "address",
+    "Ballina, Co. Mayo F26 D8R0"
+   ]
+  ],
+  "stripped": "They live in [Address 1]."
+ },
+ {
+  "text": "The county of Kildare is large.",
+  "findings": [],
+  "stripped": "The county of Kildare is large."
+ },
+ {
+  "text": "He lives in Dublin now.",
+  "findings": [],
+  "stripped": "He lives in Dublin now."
+ },
+ {
+  "text": "Her address is Ballymore, Co. Kildare.",
+  "findings": [
+   [
+    "address",
+    "Ballymore, Co. Kildare"
+   ]
+  ],
+  "stripped": "Her address is [Address 1]."
+ },
+ {
   "text": "Version 123.456.7890 is not out.",
   "findings": [],
   "stripped": "Version 123.456.7890 is not out."
@@ -4933,5 +4993,45 @@
   "text": "Item 120685-100A is back in stock.",
   "findings": [],
   "stripped": "Item 120685-100A is back in stock."
+ },
+ {
+  "text": "He moved to Acme Holdings, Co. Director of sales.",
+  "findings": [],
+  "stripped": "He moved to Acme Holdings, Co. Director of sales."
+ },
+ {
+  "text": "She lives in New York, County Clerk said.",
+  "findings": [],
+  "stripped": "She lives in New York, County Clerk said."
+ },
+ {
+  "text": "I live in Ballymore, Co. Kildare.",
+  "findings": [
+   [
+    "address",
+    "Ballymore, Co. Kildare"
+   ]
+  ],
+  "stripped": "I live in [Address 1]."
+ },
+ {
+  "text": "They live in Ballina, Co. Mayo.",
+  "findings": [
+   [
+    "address",
+    "Ballina, Co. Mayo"
+   ]
+  ],
+  "stripped": "They live in [Address 1]."
+ },
+ {
+  "text": "She is based in Ballymore, Co. Kildare.",
+  "findings": [
+   [
+    "address",
+    "Ballymore, Co. Kildare"
+   ]
+  ],
+  "stripped": "She is based in [Address 1]."
  }
 ]
