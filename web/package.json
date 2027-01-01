@@ -25,7 +25,7 @@
     "test": "vitest run",
     "coverage": "vitest run --coverage",
     "lint": "eslint .",
-    "types": "tsc -p ."
+    "types": "node scripts/sync-data.mjs && tsc -p ."
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
