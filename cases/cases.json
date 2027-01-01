@@ -5033,5 +5033,75 @@
    ]
   ],
   "stripped": "She is based in [Address 1]."
+ },
+ {
+  "text": "My license is D1234567.",
+  "findings": [
+   [
+    "licence",
+    "D1234567"
+   ]
+  ],
+  "stripped": "My license is [Driver's license 1]."
+ },
+ {
+  "text": "License #: D1234567",
+  "findings": [],
+  "stripped": "License #: D1234567"
+ },
+ {
+  "text": "DL D1234567",
+  "findings": [],
+  "stripped": "DL D1234567"
+ },
+ {
+  "text": "License is D1234567",
+  "findings": [],
+  "stripped": "License is D1234567"
+ },
+ {
+  "text": "The dl folder holds notes.",
+  "findings": [],
+  "stripped": "The dl folder holds notes."
+ },
+ {
+  "text": "My licence is AB1234567.",
+  "findings": [
+   [
+    "licence",
+    "AB1234567"
+   ]
+  ],
+  "stripped": "My licence is [Driver's license 1]."
+ },
+ {
+  "text": "The license is MIT-2024 compatible.",
+  "findings": [],
+  "stripped": "The license is MIT-2024 compatible."
+ },
+ {
+  "text": "The software license is ABC12345 per seat.",
+  "findings": [],
+  "stripped": "The software license is ABC12345 per seat."
+ },
+ {
+  "text": "Her licence is AB1234567.",
+  "findings": [
+   [
+    "licence",
+    "AB1234567"
+   ]
+  ],
+  "stripped": "Her licence is [Driver's license 1]."
+ },
+ {
+  "text": "Driver's license is XY9876543.",
+  "findings": [
+   [
+    "licence",
+    "XY9876543"
+   ]
+  ],
+  "stripped": "Driver's license is [Driver's license 1]."
  }
 ]
