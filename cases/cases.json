@@ -4246,5 +4246,60 @@
    ]
   ],
   "stripped": "My number is [Phone 1]."
+ },
+ {
+  "text": "NIF: 123456789",
+  "findings": [
+   [
+    "tax_ref",
+    "123456789"
+   ]
+  ],
+  "stripped": "NIF: [Tax number 1]"
+ },
+ {
+  "text": "Contribuinte n.º 501964843",
+  "findings": [
+   [
+    "tax_ref",
+    "501964843"
+   ]
+  ],
+  "stripped": "Contribuinte n.º [Tax number 1]"
+ },
+ {
+  "text": "NIPC 501 964 843 was filed",
+  "findings": [
+   [
+    "tax_ref",
+    "501 964 843"
+   ]
+  ],
+  "stripped": "NIPC [Tax number 1] was filed"
+ },
+ {
+  "text": "NIF: 123456788",
+  "findings": [],
+  "stripped": "NIF: 123456788"
+ },
+ {
+  "text": "NIF 111111111",
+  "findings": [],
+  "stripped": "NIF 111111111"
+ },
+ {
+  "text": "Order 123456789 was shipped",
+  "findings": [],
+  "stripped": "Order 123456789 was shipped"
+ },
+ {
+  "text": "The NIF number 123456789 is on the invoice.",
+  "findings": [
+   [
+    "tax_ref",
+    "123456789"
+   ]
+  ],
+  "stripped": "The NIF number [Tax number 1] is on the invoice."
  }
 ]
