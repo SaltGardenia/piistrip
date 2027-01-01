@@ -159,21 +159,19 @@ Using piistrip does not by itself make you compliant, and this is not legal advi
 
 Measured on two public test sets. The first is the one Microsoft's Presidio project publishes (1,500 made-up English sentences with every personal detail marked):
 
-| | 0.1.0 | 0.2.0 | 0.2.1 |
-|---|---:|---:|---:|
-| Of what piistrip took out, how much was personal | 98% | 99% | 99% |
-| US Social Security numbers found | 12% | 100% | 100% |
-| Card numbers found | 79% | 100% | 100% |
-| Email and IP addresses found | 99% | 100% | 100% |
-| IBANs found | 95% | 95% | 95% |
-| Phone numbers found | 45% | 84% | 84% |
-| Postcodes found | 0% | 49% | 51% |
-| Names found | 37% | 39% | 59% |
-| Street addresses found | 9% | 30% | 34% |
+| | 0.1.0 | 0.2.0 | 0.2.1 | 0.3.0 |
+|---|---:|---:|---:|---:|
+| Of what piistrip took out, how much was personal | 98% | 99% | 99% | 99% |
+| US Social Security numbers found | 12% | 100% | 100% | 100% |
+| Card numbers found | 79% | 100% | 100% | 100% |
+| Email and IP addresses found | 99% | 100% | 100% | 100% |
+| IBANs found | 95% | 95% | 95% | 95% |
+| Phone numbers found | 45% | 84% | 84% | 85% |
+| Postcodes found | 0% | 49% | 51% | 51% |
+| Names found | 37% | 39% | 59% | 60% |
+| Street addresses found | 9% | 30% | 34% | 38% |
 
-The second is harder and closer to real work: 1,500 made-up contracts, statements, emails and forms in seven languages (Gretel's `synthetic_pii_finance_multilingual`). There piistrip 0.2.1 finds 61% of the kinds it looks for: 74% in English, 37% to 62% in the other six languages. Emails 96%, IP addresses (v4) 97%, GPS 92%, phone numbers 86%, street addresses 59%, names 54%. Of what it took out, 82% was marked as personal; most of the rest were postcodes, tax numbers and company addresses that the set does not mark.
-
-The rules added since 0.2.1 (more US, Irish and Swiss shapes, and two fixes to names) are on `main` and measured in the results file; they reach PyPI and npm with the next release.
+The second is harder and closer to real work: 1,500 made-up contracts, statements, emails and forms in seven languages (Gretel's `synthetic_pii_finance_multilingual`). There piistrip 0.3.0 finds 62% of the kinds it looks for: 77% in English, 39% to 63% in the other six languages. Emails 96%, IP addresses (v4) 97%, GPS 92%, phone numbers 92%, street addresses 61%, names 55%. Of what it took out, 81% was marked as personal; most of the rest were postcodes, tax numbers and company addresses that the set does not mark.
 
 Names and addresses are the weak spot, and languages other than English are weaker than English. The full tables, what the numbers mean, and how to run it yourself are in [`bench/RESULTS.md`](bench/RESULTS.md).
 

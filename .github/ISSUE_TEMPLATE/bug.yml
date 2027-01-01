@@ -21,4 +21,4 @@ body:
     id: version
     attributes:
       label: Version
-      placeholder: "piistrip 0.2.1 on Python 3.12, or Chrome on piistrip.com"
+      placeholder: "piistrip 0.3.0 on Python 3.12, or Chrome on piistrip.com"

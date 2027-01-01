@@ -2,7 +2,7 @@
 
 The newest release is first. Dates are year-month-day.
 
-## Not released yet
+## 0.3.0 (2027-01-01)
 
 - More is found in US text:
   - addresses with a direction or a numbered street ("123 N Main St", "4521 W 5th Ave"), a number in words ("One Microsoft Way, Redmond, WA"), a highway or rural route, US street endings such as Creek, Ridge and Overpass, and military mail (APO, FPO, DPO);

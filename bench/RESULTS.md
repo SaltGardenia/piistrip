@@ -1,6 +1,6 @@
 # Accuracy on public test sets
 
-piistrip as it stands on main, after 0.2.1. Run it yourself: the top of `bench/accuracy.py` says how to fetch the two test sets.
+piistrip 0.3.0. Run it yourself: the top of `bench/accuracy.py` says how to fetch the two test sets.
 
 A marked detail counts as found when piistrip's finds cover at least half of it, whatever label it got.
 piistrip runs as it comes: the switches for every date and every web address are off.
