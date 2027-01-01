@@ -4,11 +4,14 @@
 
 [![Tests](https://github.com/automize-co-za/piistrip/actions/workflows/test.yml/badge.svg)](https://github.com/automize-co-za/piistrip/actions/workflows/test.yml)
 [![PyPI](https://img.shields.io/pypi/v/piistrip)](https://pypi.org/project/piistrip/)
+[![npm](https://img.shields.io/npm/v/piistrip)](https://www.npmjs.com/package/piistrip)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 Take the personal details out of a piece of text before you give it to an AI model or send it to anyone, and put them back in the answer.
 
-**Try it now at [piistrip.com](https://piistrip.com)**: nothing to install, and your browser blocks the page from sending anything.
+**Try it now at [piistrip.com](https://piistrip.com)**: nothing to install, and your browser blocks the page from sending anything. Click a made-up example (USA, South Africa, UK, Europe, a developer log) to see it work without typing your own data.
+
+It comes three ways: a **Python package** (`pip install piistrip`), a **JavaScript package** for the browser and Node (`npm install piistrip`), and the **website**. All three run the same rules.
 
 ![Text is pasted, the personal details are found and replaced by labels, then an answer with labels gets the details back](https://raw.githubusercontent.com/automize-co-za/piistrip/main/docs/demo.gif)
 
@@ -20,17 +23,17 @@ Call 082 555 1234.                    →     Call [Phone 1].
 
 Each detail becomes a label. The same detail gets the same label every time, so the text still makes sense. You keep a key; with it, the labels in whatever comes back turn into the details again.
 
+- **No AI inside.** Patterns, check digits and word lists only, so it can sit in front of any AI, gives the same answer every time, and runs in milliseconds.
 - **Nothing is sent.** It runs on your own machine. There is no network code in it.
-- **No other packages.** Only the Python standard library.
+- **No other packages.** The Python package uses only the standard library; the JavaScript package uses nothing at all.
 - **MIT licence.** No warranty: see "Limits" below.
 
 ## Install
 
 ```
-pip install piistrip
+pip install piistrip     # Python 3.9 or newer
+npm install piistrip     # the browser, and Node 20 or newer
 ```
-
-Python 3.9 or newer.
 
 ## Use it in Python
 
@@ -111,6 +114,13 @@ piistrip has no AI model in it: only patterns, check digits and word lists. So i
 
 [piistrip.com](https://piistrip.com) is one page: paste text, check what was found, copy the stripped text; later, paste the answer and get the details back.
 
+The page also has:
+
+- **Examples to try**: a button each for the USA, South Africa, the UK, Europe and a developer log. Each click makes a new made-up paragraph with valid-looking numbers.
+- **How accurate it is**: the measured numbers, with the weak spots shown.
+- **The laws it is built for**: what the GDPR and UK GDPR, POPIA, the CCPA and HIPAA ask for, what piistrip takes out for each, and what it does not do yet.
+- **Questions**: what it misses, where the key lives, and how to check that nothing is sent.
+
 The page is **sealed**: it carries `Content-Security-Policy: connect-src 'none'`, so your browser refuses any request the page tries to make. You do not have to take anyone's word for it. Open the developer tools, go to the Network tab, and strip some text: nothing goes out. Or load the page, switch off your internet, and use it.
 
 ## Use it with Claude
@@ -138,6 +148,12 @@ It covers files on your machine. Anything you type or paste into the chat itself
 Names are found from words such as "Dear", "Mr", "Herr", "Madame", "Señor", "My name is" and "Kind regards", from who speaks in a chat or script ("Lisa: ..."), from lists of about 47,000 first names and surnames from 100 or so countries, and from the names in email addresses. A first name on its own is found when the lists are sure of it: not also an everyday word ("Will", "Grace") or a place ("Georgia").
 
 Every rule lives in one file, `src/piistrip/rules.json`, which both versions read.
+
+## The laws it is built for
+
+piistrip is built to help with the GDPR and UK GDPR, South Africa's POPIA, California's CCPA and CPRA, and the US health law HIPAA, by taking the details those laws name out of text before it leaves your hands. It also covers part of what the UAE, Canada, Australia and India use (Emirates ID, social insurance numbers, tax file and Medicare numbers, Aadhaar, PAN). The website lists, law by law, what is taken out and what is not yet.
+
+Using piistrip does not by itself make you compliant, and this is not legal advice. Stripped text is pseudonymised, not anonymous.
 
 ## How accurate it is
 
