@@ -2,7 +2,15 @@
 
 **Sponsored by [automize.co.za](https://automize.co.za).**
 
+[![Tests](https://github.com/automize-co-za/piistrip/actions/workflows/test.yml/badge.svg)](https://github.com/automize-co-za/piistrip/actions/workflows/test.yml)
+[![PyPI](https://img.shields.io/pypi/v/piistrip)](https://pypi.org/project/piistrip/)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+
 Take the personal details out of a piece of text before you give it to an AI model or send it to anyone, and put them back in the answer.
+
+**Try it now at [piistrip.com](https://piistrip.com)**: nothing to install, and your browser blocks the page from sending anything.
+
+![Text is pasted, the personal details are found and replaced by labels, then an answer with labels gets the details back](https://raw.githubusercontent.com/automize-co-za/piistrip/main/docs/demo.gif)
 
 ```
 Dear Thabo Mokoena,                         Dear [Name 1],
@@ -62,7 +70,7 @@ Leave out the file to read from standard input, and `-o` to write to standard ou
 
 ## Use it in the browser
 
-The website is one page: paste text, check what was found, copy the stripped text; later, paste the answer and get the details back.
+[piistrip.com](https://piistrip.com) is one page: paste text, check what was found, copy the stripped text; later, paste the answer and get the details back.
 
 The page is **sealed**: it carries `Content-Security-Policy: connect-src 'none'`, so your browser refuses any request the page tries to make. You do not have to take anyone's word for it. Open the developer tools, go to the Network tab, and strip some text: nothing goes out. Or load the page, switch off your internet, and use it.
 

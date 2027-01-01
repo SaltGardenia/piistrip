@@ -549,7 +549,7 @@ html {
 }
 
 .ps-value {
-	word-break: break-word;
+	overflow-wrap: anywhere;
 }
 
 .ps-filter {
@@ -574,4 +574,9 @@ html {
 	display: block;
 	color: var(--text-muted);
 	font-size: var(--fs-12);
+}
+
+/* On a phone the list scrolls sideways instead of breaking words apart. */
+@media (max-width: 575.98px) {
+	.ps-list .table { min-width: 30rem; }
 }

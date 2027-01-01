@@ -1,0 +1,58 @@
+# Runs the tests on every pull request and on every push to main.
+#
+# Both versions are tested: the Python package and the browser version. Each
+# must give the answers in cases/cases.json, so they cannot drift apart.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python
+    # 24.04, not latest: newer runners no longer offer Python 3.9.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          # The oldest Python the package says it supports, and a current one.
+          python-version: |
+            3.9
+            3.13
+      - name: Test on both
+        run: |
+          for py in python3.9 python3.13; do
+            $py -m pip install -e ".[test]"
+            $py -m pytest -q
+          done
+
+  web:
+    name: Browser version and website
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: The built page is sealed
+        run: |
+          grep -q "connect-src 'none'" dist/_headers
+          grep -q "connect-src 'none'" dist/index.html
