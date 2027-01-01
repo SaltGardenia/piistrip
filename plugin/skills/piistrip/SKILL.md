@@ -5,7 +5,7 @@ description: Strip personal details (names, ID numbers, addresses, phone numbers
 
 # piistrip: work on a file without seeing the personal details in it
 
-piistrip replaces each personal detail in a text file with a label such as `[Name 1]` or `[SA ID 1]`, and writes a key file that can turn the labels back. You read only the stripped copy. The key and the original stay on the user's machine and are never read by you.
+piistrip replaces each personal detail in a text file with a label such as `[Name 1]` or `[US SSN 1]`, and writes a key file that can turn the labels back. You read only the stripped copy. The key and the original stay on the user's machine and are never read by you.
 
 It works on text files (`.txt`, `.md`, `.csv`, `.json`, logs, source files). It does not open Word, Excel or PDF files: ask the user to save those as text first.
 
@@ -17,7 +17,7 @@ Check that the tool is installed:
 piistrip --version
 ```
 
-If it is not, ask the user before installing it: `pip install piistrip`.
+If it is not, stop and tell the user. piistrip is a Python package they install themselves; the steps are at https://github.com/automize-co-za/piistrip#quick-start. Do not install it for them.
 
 ## Steps
 
