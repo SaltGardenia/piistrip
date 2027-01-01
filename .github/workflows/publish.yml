@@ -1,0 +1,46 @@
+# Publishes the Python package to PyPI.
+#
+# It runs when a GitHub release is published, or by hand from the Actions tab.
+# There is no password or token: PyPI trusts this workflow in this repository
+# ("trusted publishing"), set up under the PyPI account's Publishing page.
+#
+# To release: change the version in pyproject.toml and src/piistrip/__init__.py,
+# push, then publish a GitHub release. A version can be uploaded only once.
+name: Publish to PyPI
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/piistrip/
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          # The oldest Python the package says it supports, and a current one.
+          python-version: |
+            3.9
+            3.13
+      - name: Test on both
+        run: |
+          for py in python3.9 python3.13; do
+            $py -m pip install -e ".[test]"
+            $py -m pytest -q
+          done
+      - name: Build
+        run: |
+          python -m pip install build
+          python -m build
+      - uses: pypa/gh-action-pypi-publish@release/v1
