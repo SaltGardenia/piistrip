@@ -13,7 +13,7 @@ Take the personal details out of a piece of text before you give it to an AI mod
 
 It comes three ways: a **Python package** (`pip install piistrip`), a **JavaScript package** for the browser and Node (`npm install piistrip`), and the **website**. All three run the same rules.
 
-![Text is pasted, the personal details are found and replaced by labels, then an answer with labels gets the details back](https://raw.githubusercontent.com/automize-co-za/piistrip/main/docs/demo.gif)
+![A made-up example is clicked, the personal details are found and replaced by labels, an answer with labels gets the details back, and the page shows its accuracy and the laws it is built for](https://raw.githubusercontent.com/automize-co-za/piistrip/main/docs/demo.gif)
 
 ```
 Dear Thabo Mokoena,                         Dear [Name 1],
